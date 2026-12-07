@@ -219,6 +219,8 @@
         <option value="1">quarter notes</option><option value="2">eighths</option>
         <option value="3">triplets</option><option value="4">sixteenths</option>
       </select></div>
+      <div><label for="gapon">Click on, bars</label><input type="number" id="gapon" min="1" max="8" value="2" style="width:92px"></div>
+      <div><label for="gapoff">Then silent</label><input type="number" id="gapoff" min="0" max="8" value="0" style="width:92px"></div>
       <div><label style="visibility:hidden">x</label><button class="btn ghost" id="tap">Tap tempo</button></div>
       <div><label style="visibility:hidden">x</label>
         <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
@@ -226,6 +228,10 @@
         </label></div>
     </div>
     <input type="range" id="bpmr" class="bpm" min="30" max="260" value="70" style="margin-top:14px">
+    <p class="hint">Set <b>then silent</b> above zero and the click drops out for whole bars at a
+      time. The dots keep moving, so you can see where it thinks you are; when it comes back in,
+      you find out whether you drifted. Playing in the gaps is the only way to tell a steady hand
+      from one that is following the click a fraction late.</p>
   </div>
 
   <div class="panel">
@@ -382,6 +388,24 @@
       needle is the pitch you are actually producing, not the one you meant — most self-taught
       bends land flat, and nothing but a reference tells you so. A whole step is two frets'
       worth; play the target first if your ear needs the anchor.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Vibrato trainer</h2>
+    <div class="flex">
+      <button class="btn" id="vbgo">Use the microphone</button>
+      <span id="vbmsg" style="color:var(--dim);font-size:14px"></span>
+    </div>
+    <div id="vbbox" style="display:none;text-align:center;margin-top:12px">
+      <div id="vbbig" style="font-size:clamp(28px,7vw,46px);font-weight:700;line-height:1.1">—</div>
+      <div id="vbsub" style="color:var(--dim);min-height:22px"></div>
+      <div id="vbscope" style="max-width:420px;margin:12px auto 0"></div>
+    </div>
+    <p class="hint">Hold one note and shake it. The trace is your pitch over the last second and
+      a half; the numbers are how fast it wobbles and how far. Rock vibrato sits around 5 to 7
+      wobbles a second and 20 to 50 cents wide, and it is <i>even</i> — a regular wave, not a
+      twitch. Note that a bend's vibrato goes up from the pitch and back, never below it, so
+      bend slightly under your target and shake up to it.</p>
   </div>
 
   <div class="panel">
@@ -653,6 +677,21 @@
       <div><label style="visibility:hidden">x</label>
         <button class="btn ghost" id="scplay">Play the scale</button></div>
       <div><label for="scback">Backing</label><select id="scback"></select></div>
+      <div><label for="scseq">Sequence</label><select id="scseq">
+        <option value="off">off</option>
+        <option value="straight">straight, up and back</option>
+        <option value="fours">in fours</option>
+        <option value="threes">in threes</option>
+        <option value="thirds">in thirds</option>
+      </select></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="scseqplay" checked> play the sequence
+        </label></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="sctones"> chord tones
+        </label></div>
     </div>
     <div style="margin-top:14px;display:flex;gap:12px;align-items:center">
       <label style="margin:0;white-space:nowrap">Drone level</label>
@@ -707,6 +746,14 @@
     root, which is why there are five of them. Each box puts the root at its lowest fret; a box
     that would run off the end is shown an octave lower, where it is the same shape. Greyed dots
     are the rest of the scale, there for context.</p>
+  <p class="hint">A sequence plays the box for you, one note a click: straight up and back, or
+    grouped in fours, threes or thirds. Watch the dot and play along, or turn its sound off and
+    use it as a reader. Grouping is what stops a shape from only working from the bottom note —
+    in fours you start a new run from every degree, which is how a scale turns into a lick.</p>
+  <p class="hint">Turn on <b>chord tones</b> with a backing running and the notes belonging to the
+    chord of the moment light up with their degree. Those are your landing notes: play anything
+    you like between them, but arrive on one as the bar turns over and it sounds deliberate.
+    That single habit is most of what separates a solo from a scale.</p>
   <p class="hint">A drone teaches you where home is; a progression teaches you that the same
     scale note changes its job when the chord under it changes — the 3rd of one chord is the
     7th of the next. Pick a backing and start the metronome: one chord a bar, looping. Turn the
@@ -737,6 +784,30 @@
     <p class="hint">Numerals in caps are major, lowercase minor, ° diminished. The I, IV and V
       chords carry most songs; vi is the usual relative-minor detour.</p>
   </div>
+
+  <div class="panel">
+    <h2>What each chord is for</h2>
+    <div id="functions"></div>
+    <p class="hint">Three jobs, seven chords. <b>Home</b> is rest; <b>away</b> is movement with no
+      urgency; <b>tension</b> wants to resolve and will sound unfinished if you stop on it. Chords
+      in the same group share two of their three notes, which is why one can stand in for another
+      without changing what the bar is doing.</p>
+    <h2 style="margin-top:20px">Cadences</h2>
+    <div id="cadences"></div>
+    <p class="hint">A cadence is how a phrase lands. Play each one and listen for whether it
+      closes the door: the perfect cadence shuts it, the plagal lets it swing, the half leaves it
+      open, and the deceptive one walks you through a different door entirely. Every song you
+      know ends on one of these.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Chords from outside the key</h2>
+    <div id="outside"></div>
+    <p class="hint">A chord that is not in the key is not a mistake — almost every song you like
+      uses at least one. <b>Borrowed</b> chords come from the parallel major or minor: the same
+      root, the other mode. A <b>secondary dominant</b> is a V chord pointed at something that is
+      not the I, which borrows the pull of a key change for a single bar and then gives it back.</p>
+  </div>
   <div class="panel">
     <h2>Circle of fifths</h2>
     <div style="text-align:center" id="circle" class="scroller"></div>
@@ -747,12 +818,73 @@
   </div>
 
   <div class="panel">
+    <h2>Key signature</h2>
+    <div id="sigstaff" style="text-align:center" class="scroller"></div>
+    <div id="sigtext" style="text-align:center;margin-top:6px"></div>
+    <p class="hint">The accidentals at the front of the staff apply to every one of those letters,
+      in every octave, for the whole piece — that is the whole job of a key signature. Sharps
+      always appear in the order F C G D A E B, flats in the reverse, and both always sit on the
+      same lines, so after a while you read the shape rather than counting. The last sharp is one
+      semitone below the key; the second-to-last flat names the key outright.</p>
+    <p class="hint">A major key and its relative minor share a signature. Which of the two you are
+      in is decided by the music, not the clef — which chord it keeps coming home to.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Your sequence in numbers</h2>
+    <div id="nashline" style="font-size:20px;margin-bottom:8px"></div>
+    <div class="row">
+      <div><label for="trkey">Move it to</label><select id="trkey"></select></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn ghost" id="trgo">Transpose the sequence</button></div>
+    </div>
+    <p class="hint">Numbers instead of letters: 1 is the key, 5 is the chord five steps up, and a
+      progression written this way works in any key. It is how a band calls a song without anyone
+      writing anything down — "one, five, six, four" is the same shape whether the singer wants
+      it in G or in B♭. Numbers with a flat in front are the borrowed chords from the panel above.</p>
+    <p class="hint">Transposing rewrites the Chord changes sequence into the new key. Shapes that
+      stop being open chords are the usual reason for a capo.</p>
+  </div>
+
+  <div class="panel">
+    <h2>The whole key on three strings</h2>
+    <div class="row">
+      <div><label for="hkset">Strings</label><select id="hkset"></select></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn ghost" id="hkplay">Play the seven</button></div>
+    </div>
+    <div id="hkboard" class="scroller" style="text-align:center;margin-top:12px"></div>
+    <div id="hklist" style="overflow-x:auto"></div>
+    <p class="hint">Every chord in the key, as a triad on one set of three strings, each picked to
+      sit as close to the last as it can. This is the map behind every rhythm part that moves in
+      small steps instead of jumping between barre chords — the hand stays put and the chord
+      changes underneath it. The numeral marks the root of each shape.</p>
+  </div>
+
+  <div class="panel">
     <h2>How chords are built</h2>
     <table><thead><tr><th>Chord</th><th>Degrees</th><th>Notes on this root</th></tr></thead>
       <tbody id="formulas"></tbody></table>
     <p class="hint">Stack the degrees on any root and you have the chord — a major and a minor
       differ by one note, the third. Everything past the 7th is the same five shapes with one
       more note piled on.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Modes of the major scale</h2>
+    <div class="row">
+      <div><label for="modekey">Parent major scale</label><select id="modekey"></select></div>
+    </div>
+    <table style="margin-top:14px"><thead><tr><th>Mode</th><th>Starts on</th><th>Root</th>
+      <th>The note that makes it</th><th>Sounds like</th></tr></thead>
+      <tbody id="modetable"></tbody></table>
+    <p class="hint">All seven use the same notes as the parent scale — the only thing that
+      changes is which one you treat as home. That is why a mode is not a new shape to learn:
+      play the parent scale and let the backing insist on a different root. Without a chord
+      holding that root down, D dorian is just C major played from D.</p>
+    <p class="hint">The fourth column is the whole trick. Dorian is minor with the 6th raised,
+      mixolydian is major with the 7th flattened. Aim at that note over the chord and the mode
+      announces itself; avoid it and nobody can tell which one you meant.</p>
   </div>
 
   <div class="panel">
@@ -872,7 +1004,8 @@ function scheduler(){
   while(nextT<c.currentTime+.12){
     for(let k=0;k<S.sub;k++){
       const t=nextT+k*spb/S.sub;
-      click(t,k===0&&beat%S.bpb===0,k>0);
+      if(!gapSilent(beat,S.bpb,countBeats(),+$('gapon').value,+$('gapoff').value))
+        click(t,k===0&&beat%S.bpb===0,k>0);
       queue.push({t:t,b:beat,s:k});
       grid.push(t);if(grid.length>96)grid.shift();   // what the timing check measures against
     }
@@ -882,6 +1015,14 @@ function scheduler(){
 }
 // a bar of clicks before the first chord, so you can come in on the 1
 const countBeats=()=>S.count?S.bpb:0;
+// Whole bars of silence, on a cycle. The count-in always sounds: you cannot come in
+// on a bar you never heard.
+function gapSilent(beat,bpb,count,on,off){
+  const eb=beat-count;
+  if(!(off>0)||eb<0)return false;
+  const play=Math.max(1,on||1);
+  return Math.floor(eb/bpb)%(play+off)>=play;
+}
 // one clock, any number of watchers: (beat, subdivision) on every click
 let beatHook=null;
 function start(){
@@ -894,6 +1035,7 @@ function start(){
 }
 function stop(){
   running=false;clearInterval(timer);timer=null;queue=[];
+  if(seqMark){seqMark=null;paintBoard();}
   setRunLabel();
   paintDots(-1);
   render();
@@ -1047,6 +1189,7 @@ $('mvadd').onclick=()=>{
 /* ── sequence editing ──────────────────────────────────────────── */
 function drawSeq(){
   replan();                       // the sequence changed: future slots are re-dealt
+  if($('nashline'))drawNash();
   $('seq').innerHTML=S.seq.map((c,i)=>
     '<span class="chip">'+c+'<x data-i="'+i+'">✕</x></span>').join('')
     ||'<span class="hint">Empty — add some chords below.</span>';
@@ -1118,10 +1261,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')menuShut();});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   $('tabname').textContent=b.textContent.trim();
   menuShut();
-  if(b.dataset.tab!=='scales'){droneOff();$('scback').value='off';$('scchord').textContent='';}
+  if(b.dataset.tab!=='scales'){droneOff();$('scback').value='off';$('scchord').textContent='';
+    backNow=null;seqMark=null;}
   if(b.dataset.tab!=='routine')recStop();
   if(b.dataset.tab!=='rhythm')tmStop();
-  if(b.dataset.tab!=='tuner'){micStop();bnStop();}  // the microphone never stays on behind your back
+  if(b.dataset.tab!=='tuner'){micStop();bnStop();vbStop();}  // the microphone never stays on behind your back
   if(b.dataset.tab==='routine')drawProgress();
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
@@ -1167,7 +1311,19 @@ $('loop').onchange=()=>{if(!$('loop').checked){clearInterval(loopTimer);loopIdx=
 /* ── theory ────────────────────────────────────────────────────── */
 const SCALE={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],
   'major pentatonic':[0,2,4,7,9],'minor pentatonic':[0,3,5,7,10],blues:[0,3,5,6,7,10],
-  dorian:[0,2,3,5,7,9,10],mixolydian:[0,2,4,5,7,9,10],'harmonic minor':[0,2,3,5,7,8,11]};
+  dorian:[0,2,3,5,7,9,10],phrygian:[0,1,3,5,7,8,10],lydian:[0,2,4,6,7,9,11],
+  mixolydian:[0,2,4,5,7,9,10],locrian:[0,1,3,5,6,8,10],'harmonic minor':[0,2,3,5,7,8,11]};
+// Every mode is the major scale started somewhere else. What makes one sound like
+// itself is the single note that differs from the major or minor you already know.
+const MODES=[
+ ['ionian','major',1,'—','the major scale'],
+ ['dorian','dorian',2,'natural 6th','minor, but brighter — rock and funk vamps'],
+ ['phrygian','phrygian',3,'♭2','minor with a Spanish, metal-flavoured edge'],
+ ['lydian','lydian',4,'♯4','major, floating — film music, dreamy'],
+ ['mixolydian','mixolydian',5,'♭7','major over a dominant 7 — blues and rock'],
+ ['aeolian','minor',6,'—','the natural minor scale'],
+ ['locrian','locrian',7,'♭5','no stable home; half-diminished chords']
+];
 const QUAL ={major:['','m','m','','','m','dim'],minor:['m','dim','','m','m','','']};
 const ROMAN={major:['I','ii','iii','IV','V','vi','vii°'],minor:['i','ii°','III','iv','v','VI','VII']};
 $('key').innerHTML=NOTES.map(n=>'<option'+(n==='G'?' selected':'')+'>'+n+'</option>').join('');
@@ -1181,7 +1337,8 @@ function diatonic(){
   });
 }
 function drawTheory(){
-  drawCircle();drawFormulas();
+  drawCircle();drawFormulas();drawModes();drawFunctions();drawOutside();
+  drawSig();drawNash();drawChain();
   $('diatonic').innerHTML=diatonic().map(c=>
     '<tr><td class="deg">'+c.deg+'</td><td>'+c.name+'</td><td style="color:var(--dim)">'+c.notes+
     '</td><td><button class="pick" data-c="'+c.name+'" style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:3px 8px;cursor:pointer;font:inherit">add</button></td></tr>'
@@ -1234,7 +1391,213 @@ $('keyguess').onclick=()=>{
       ? '. Relatives share their chords; the one the sequence keeps landing on is home.'
       : all?'.':'. A chord from outside the key is normal — a borrowed chord is a choice, not a mistake.');
 };
+/* ── function, cadences, and the chords outside the key ─────────────── */
+// Everything on this tab reads the same key and mode selects, so one change moves
+// the whole page at once.
+const keyPc=()=>NOTES.indexOf($('key').value);
+// put a chord low enough to sound like accompaniment rather than a melody
+const lowSemis=pc=>((pc-9)%12+12)%12-12;
+function playChordPcs(list,gap){
+  const c=audio();if(c.state==='suspended')c.resume();
+  list.forEach((ch,i)=>(BCHORD[ch.q]||BCHORD['']).forEach((iv,j)=>
+    pluck(freqOf(lowSemis(ch.r)+iv),i*(gap||1.05)+j*.05,.3)));
+}
+function degreeTriad(d){
+  const m=$('mode').value,iv=SCALE[m][d],q=QUAL[m][d];
+  return {r:(keyPc()+iv)%12,q:q==='dim'?'dim':q,name:NOTES[(keyPc()+iv)%12]+q,deg:ROMAN[m][d]};
+}
+const chordBtn=(label,data,kind)=>'<button class="pick" data-'+kind+'="'+data+'" '+
+  'style="background:none;border:1px solid var(--line);color:var(--txt);border-radius:6px;'+
+  'padding:3px 9px;cursor:pointer;font:inherit">'+label+'</button>';
+// tonic, subdominant, dominant: by degree, and the same three jobs in either mode
+const FUNCS={major:[['Home — rest',[0,2,5]],['Away — movement',[1,3]],['Tension — wants home',[4,6]]],
+             minor:[['Home — rest',[0,2,5]],['Away — movement',[1,3]],['Tension — wants home',[4,6]]]};
+const CADENCES=[['Perfect (authentic)','V – I',[4,0],'the full stop'],
+                ['Plagal','IV – I',[3,0],'the amen'],
+                ['Half','I – V',[0,4],'a comma: it has to carry on'],
+                ['Deceptive','V – vi',[4,5],'the one that sidesteps home']];
+function drawFunctions(){
+  const m=$('mode').value;
+  $('functions').innerHTML='<table><tbody>'+FUNCS[m].map(g=>
+    '<tr><td style="width:190px">'+g[0]+'</td><td>'+g[1].map(d=>{
+      const t=degreeTriad(d);
+      return '<span class="deg" style="font-family:ui-monospace,monospace;color:var(--acc2)">'+
+        t.deg+'</span> '+chordBtn(t.name,d,'fn');
+    }).join(' &nbsp; ')+'</td></tr>').join('')+'</tbody></table>';
+  $('cadences').innerHTML='<table><tbody>'+CADENCES.map((c,i)=>
+    '<tr><td style="width:190px">'+c[0]+'</td><td class="deg">'+c[1]+'</td>'+
+    '<td>'+c[2].map(d=>degreeTriad(d).name).join(' – ')+'</td>'+
+    '<td style="color:var(--dim)">'+c[3]+'</td>'+
+    '<td>'+chordBtn('play',i,'cad')+'</td></tr>').join('')+'</tbody></table>';
+}
+$('functions').onclick=e=>{const d=e.target.dataset.fn;
+  if(d!==undefined)playChordPcs([degreeTriad(+d)]);};
+$('cadences').onclick=e=>{const i=e.target.dataset.cad;
+  if(i!==undefined)playChordPcs(CADENCES[+i][2].map(d=>degreeTriad(d)),1.15);};
+
+// Borrowed from the parallel mode, or a dominant pointed somewhere other than home.
+const OUTSIDE={
+ major:[['♭VII',10,'','borrowed','from mixolydian — the ♭VII–IV–I rock cadence'],
+        ['iv',5,'m','borrowed','the minor fourth; the saddest chord in pop'],
+        ['♭VI',8,'','borrowed','from the parallel minor, usually next to ♭VII'],
+        ['♭III',3,'','borrowed','same source, and the usual door into a key change'],
+        ['V/V',2,'7','secondary','the dominant of the dominant — pulls to V, not to I'],
+        ['V/vi',4,'7','secondary','pulls to the relative minor'],
+        ['V/ii',9,'7','secondary','sets up the ii in a ii–V–I'],
+        ['V/IV',0,'7','secondary','home turned into a dominant, pushing to IV']],
+ minor:[['V',7,'','borrowed','the major dominant from harmonic minor — a real leading note'],
+        ['V7',7,'7','borrowed','the same chord with the pull doubled'],
+        ['IV',5,'','borrowed','from dorian; brightens a minor vamp'],
+        ['♭II',1,'','borrowed','the Neapolitan — one step up, then straight to V'],
+        ['V/♭III',10,'7','secondary','points at the relative major'],
+        ['V/iv',0,'7','secondary','home as a dominant, pushing to iv']]
+};
+// A ♭VII is a B♭, not an A♯, however the rest of the app spells its notes. The
+// sequence gets the plain-text spelling, which is also how SHAPES names its chords.
+const FLATASCII={1:'Db',3:'Eb',5:'F',6:'Gb',8:'Ab',10:'Bb'};
+const outName=(pc,deg,ascii)=>deg.charAt(0)==='♭'
+  ? (ascii?(FLATASCII[pc]||NOTES[pc]):(FLATNAME[pc]||NOTES[pc]))
+  : NOTES[pc];
+function drawOutside(){
+  const m=$('mode').value;
+  $('outside').innerHTML='<table><thead><tr><th>Chord</th><th>In this key</th><th>Kind</th>'+
+    '<th>What it does</th><th></th></tr></thead><tbody>'+OUTSIDE[m].map((o,i)=>{
+    const name=outName((keyPc()+o[1])%12,o[0],false)+o[2];
+    return '<tr><td class="deg">'+o[0]+'</td><td><b>'+name+'</b></td>'+
+      '<td style="color:var(--dim)">'+o[3]+'</td><td style="color:var(--dim)">'+o[4]+'</td>'+
+      '<td style="white-space:nowrap">'+chordBtn('play',i,'out')+' '+chordBtn('add',i,'outadd')+
+      '</td></tr>';
+  }).join('')+'</tbody></table>';
+}
+$('outside').onclick=e=>{
+  const m=$('mode').value,pl=e.target.dataset.out,ad=e.target.dataset.outadd;
+  if(pl!==undefined){const o=OUTSIDE[m][+pl];
+    // the borrowed chord, then home, so you can hear what it was pulling against
+    return playChordPcs([{r:(keyPc()+o[1])%12,q:o[2]},degreeTriad(0)],1.15);}
+  if(ad!==undefined){const o=OUTSIDE[m][+ad];
+    S.seq.push(outName((keyPc()+o[1])%12,o[0],true)+o[2]);save();drawSeq();render(0);}
+};
+/* ── key signatures ───────────────────────────────────────── */
+// Standard engraved positions on a treble staff, as staff steps where 0 is the
+// bottom line (E4): sharps zigzag down from F5, flats climb from B4.
+const SHARPSTEP=[8,5,9,6,3,7,4],FLATSTEP=[4,7,3,6,2,5,1];
+const SHARPORDER=['F','C','G','D','A','E','B'],FLATORDER=['B','E','A','D','G','C','F'];
+// how many sharps or flats each major key carries, by pitch class
+const SIGBYPC={0:0,7:1,2:2,9:3,4:4,11:5,6:6,1:-5,8:-4,3:-3,10:-2,5:-1};
+function keySig(pc,mode){
+  const maj=mode==='minor'?(pc+3)%12:pc,n=SIGBYPC[maj];
+  return {n:n,count:Math.abs(n),sharp:n>0,
+          names:(n>0?SHARPORDER:FLATORDER).slice(0,Math.abs(n))};
+}
+// flats are how these keys are actually written, whatever NOTES calls them
+const keyName=pc=>FLATNAME[pc]&&SIGBYPC[pc]<0?FLATNAME[pc]:NOTES[pc];
+function sigSvg(sig){
+  const W=250,H=120,y0=86,gap=12,yOf=st=>y0-st*(gap/2);
+  let g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'">';
+  for(let k=0;k<5;k++)g+='<line x1="16" y1="'+(y0-k*gap)+'" x2="'+(W-10)+'" y2="'+(y0-k*gap)+
+    '" stroke="var(--staff)"/>';
+  g+='<text x="40" y="'+(y0+12)+'" font-size="104" text-anchor="middle" fill="var(--txt)">𝄞</text>';
+  const steps=sig.sharp?SHARPSTEP:FLATSTEP;
+  for(let i=0;i<sig.count;i++)
+    g+='<text x="'+(86+i*18)+'" y="'+(yOf(steps[i])+8)+'" font-size="26" text-anchor="middle" '+
+      'fill="var(--acc)">'+(sig.sharp?'♯':'♭')+'</text>';
+  return g+'</svg>';
+}
+function drawSig(){
+  const pc=keyPc(),m=$('mode').value,sig=keySig(pc,m);
+  $('sigstaff').innerHTML=sigSvg(sig);
+  const rel=m==='minor'?keyName((pc+3)%12)+' major':keyName((pc+9)%12)+' minor';
+  $('sigtext').innerHTML='<b style="color:var(--acc)">'+keyName(pc)+' '+m+'</b> — '+
+    (sig.count?sig.count+' '+(sig.sharp?'sharp':'flat')+(sig.count>1?'s':'')+': '+
+      sig.names.map(n=>n+(sig.sharp?'♯':'♭')).join(' ')
+     :'no sharps or flats')+
+    '<span style="color:var(--dim)">   ·   relative '+rel+'</span>';
+}
+
+/* ── numbers, and moving a song ────────────────────────────── */
+const CHROMDEG={1:'♭2',3:'♭3',6:'♭5',8:'♭6',10:'♭7'};
+function nashville(names,rootPc,mode){
+  return names.map(n=>{
+    const c=parseChord(n);
+    if(!c)return '?';
+    const iv=((c.pc-rootPc)%12+12)%12,d=SCALE[mode].indexOf(iv);
+    return (d>=0?String(d+1):(CHROMDEG[iv]||'?'))+
+           (c.q==='m'?'m':c.q==='dim'?'°':'');
+  });
+}
+function transposeName(name,delta){
+  const c=parseChord(name);
+  if(!c)return name;
+  const m=/^([A-G][#b]?)(.*)$/.exec(name.trim());
+  return NOTES[((c.pc+delta)%12+12)%12]+m[2];
+}
+function drawNash(){
+  $('nashline').innerHTML=S.seq.length
+    ? nashville(S.seq,keyPc(),$('mode').value).map((n,i)=>
+        '<b style="color:var(--acc)">'+n+'</b><span style="color:var(--dim);font-size:14px"> '+
+        S.seq[i]+'</span>').join('<span style="color:var(--dim)"> – </span>')
+    : '<span class="hint">The sequence is empty — add some chords on the Chord changes tab.</span>';
+}
+$('trkey').innerHTML=NOTES.map(n=>'<option>'+n+'</option>').join('');
+$('trgo').onclick=()=>{
+  const delta=NOTES.indexOf($('trkey').value)-keyPc();
+  if(!S.seq.length||!delta)return;
+  S.seq=S.seq.map(n=>transposeName(n,delta));
+  $('key').value=$('trkey').value;
+  save();drawSeq();render(0);drawTheory();
+};
+
+/* ── the key across one string set ────────────────────────── */
+// Each chord takes the voicing nearest the last one, which is what a hand does.
+const QUALNAME={'':'major',m:'minor',dim:'diminished'};
+function keyChain(set,maxFret){
+  const out=[];let prev=null;
+  for(let d=0;d<7;d++){
+    const t=degreeTriad(d);
+    const shapes=triadShapes(NOTES[t.r],QUALNAME[t.q]||'major',set,maxFret||15);
+    if(!shapes.length)continue;
+    const pick=prev===null?shapes[0]
+      :shapes.reduce((a,b)=>Math.abs(b.at-prev)<=Math.abs(a.at-prev)?b:a);
+    prev=pick.at;
+    out.push({deg:t.deg,name:t.name,shape:pick});
+  }
+  return out;
+}
+let hkNow=[];
+function drawChain(){
+  if(!$('hkset').options.length)
+    $('hkset').innerHTML=Object.keys(STRSETS).map(k=>'<option>'+k+'</option>').join('');
+  const set=STRSETS[$('hkset').value];
+  hkNow=keyChain(set,15);
+  const marks=[];
+  hkNow.forEach(e=>e.shape.frets.forEach((f,i)=>marks.push({st:set[i],f:f,
+    label:e.shape.deg[i]==='R'?e.deg:'',
+    colour:e.shape.deg[i]==='R'?'var(--acc)':'var(--off)'})));
+  $('hkboard').innerHTML=drawBoard(marks,15);
+  $('hklist').innerHTML='<table><thead><tr><th>Degree</th><th>Chord</th><th>Frets, low to high</th>'+
+    '<th>Shape</th></tr></thead><tbody>'+hkNow.map(e=>
+    '<tr><td class="deg">'+e.deg+'</td><td>'+e.name+'</td><td>'+e.shape.frets.join(' · ')+
+    '</td><td style="color:var(--dim)">'+INVNAME[e.shape.inv]+'</td></tr>').join('')+
+    '</tbody></table>';
+}
+$('hkset').onchange=drawChain;
+$('hkplay').onclick=()=>{
+  const c=audio();if(c.state==='suspended')c.resume();
+  const set=STRSETS[$('hkset').value];
+  hkNow.forEach((e,i)=>e.shape.frets.forEach((f,j)=>
+    pluck(freqOf(semiAt(set[j],f)),i*.9+j*.05,.3)));
+};
 $('key').onchange=$('mode').onchange=drawTheory;
+$('modekey').innerHTML=NOTES.map(n=>'<option'+(n==='C'?' selected':'')+'>'+n+'</option>').join('');
+function drawModes(){
+  const k=NOTES.indexOf($('modekey').value);
+  $('modetable').innerHTML=MODES.map(m=>{
+    const root=NOTES[(k+SCALE.major[m[2]-1])%12];
+    return '<tr><td class="deg">'+m[0]+'</td><td>degree '+m[2]+'</td><td><b>'+root+'</b></td>'+
+      '<td>'+m[3]+'</td><td style="color:var(--dim)">'+m[4]+'</td></tr>';
+  }).join('');
+}
+$('modekey').onchange=drawModes;
 $('ivals').innerHTML=[['0','unison / root'],['1','minor 2nd'],['2','major 2nd'],['3','minor 3rd — the minor chord'],
  ['4','major 3rd — the major chord'],['5','perfect 4th'],['6','tritone'],['7','perfect 5th — power chord'],
  ['8','minor 6th'],['9','major 6th'],['10','minor 7th — dominant 7 colour'],['11','major 7th'],['12','octave']]
@@ -1376,9 +1739,14 @@ function drawBoard(marks,maxFret){
        'style="cursor:pointer" data-st="'+st+'" data-f="'+f+'"></rect>';}
   (marks||[]).forEach(m=>{
     const cx=fx(m.f),cy=y0+(5-m.st)*H,col=m.colour||'var(--acc)';
+    if(m.ring){                                  // a halo, so the note keeps its own colour
+      g+='<circle cx="'+cx+'" cy="'+cy+'" r="12" fill="none" stroke="var(--txt)" stroke-width="2.5"/>';
+      return;
+    }
     g+='<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="'+col+'"/>';
     if(m.label)g+='<text x="'+cx+'" y="'+(cy+3.5)+'" font-size="9.5" text-anchor="middle" '+
-      'fill="'+(col==='var(--acc)'?'var(--ontxt)':'var(--txt)')+'">'+m.label+'</text>';
+      'fill="'+(col==='var(--acc)'||col==='var(--acc2)'?'var(--ontxt)':'var(--txt)')+'">'+
+      m.label+'</text>';
   });
   return g+'</svg>';
 }
@@ -1542,9 +1910,78 @@ function drawScale(){
   $('scsteps').textContent='semitones from the root: '+SCALE[$('sctype').value].join(' · ')+
     (b?'   ·   '+b.name+' shape, frets '+b.start+'–'+(b.start+b.span)+
       ($('scfing').checked?'   ·   index at fret '+Math.max(b.start,1)+', o = open':''):'');
-  $('scboard').innerHTML=drawBoard(scaleMarks(bi),SCFRETS);
+  paintBoard();
 }
-$('scbox').onchange=$('scfing').onchange=drawScale;
+// The board gets repainted on every click once a sequence is running, so the heavy
+// part of drawScale (rebuilding the box menu) stays out of the hot path.
+function paintBoard(){
+  const bi=+$('scbox').value;
+  let marks=scaleMarks(bi).concat(chordToneMarks());
+  if(seqMark)marks=marks.concat([seqMark]);
+  $('scboard').innerHTML=drawBoard(marks,SCFRETS);
+}
+$('scbox').onchange=()=>{drawScale();seqReset();};
+$('scfing').onchange=drawScale;
+$('sctones').onchange=paintBoard;
+
+/* ── running the box as a sequence ─────────────────────────────── */
+// Scales are practised in groups, not straight up and down: fours and threes are what
+// turn a shape into something your hand can start from any note of.
+function seqOrder(n,pattern){
+  const up=[];
+  if(n<1)return [];
+  if(pattern==='fours')for(let g=0;g+3<n;g++)for(let k=0;k<4;k++)up.push(g+k);
+  else if(pattern==='threes')for(let g=0;g+2<n;g++)for(let k=0;k<3;k++)up.push(g+k);
+  else if(pattern==='thirds')for(let g=0;g+2<n;g++){up.push(g);up.push(g+2);}
+  else for(let i=0;i<n;i++)up.push(i);
+  if(!up.length)for(let i=0;i<n;i++)up.push(i);
+  return up.concat(up.slice().reverse());
+}
+// every scale note in the chosen box, lowest pitch first
+function boxNotes(){
+  const bi=+$('scbox').value,bs=boxes(),b=bi>=0?bs[bi]:null,set=new Set(scaleNotes()),out=[];
+  for(let st=0;st<6;st++)for(let f=0;f<=SCFRETS;f++){
+    if(!set.has(noteAt(st,f)))continue;
+    if(b&&(f<b.start||f>b.start+b.span))continue;
+    out.push({st:st,f:f});
+  }
+  return out.sort((x,y)=>semiAt(x.st,x.f)-semiAt(y.st,y.f));
+}
+let seqNotes=[],seqPlan=[],seqMark=null;
+function seqReset(){
+  seqNotes=boxNotes();seqPlan=seqOrder(seqNotes.length,$('scseq').value);
+  if(seqMark){seqMark=null;paintBoard();}
+}
+function seqTick(b,sub){
+  if($('scseq').value==='off'||!$('scales').classList.contains('on'))return;
+  const i=(b-countBeats())*S.sub+sub;
+  if(i<0)return;
+  if(!seqPlan.length)seqReset();
+  const n=seqNotes[seqPlan[((i%seqPlan.length)+seqPlan.length)%seqPlan.length]];
+  if(!n)return;
+  seqMark={st:n.st,f:n.f,ring:true};
+  paintBoard();
+  if($('scseqplay').checked)pluck(freqOf(semiAt(n.st,n.f)),0,.28);
+}
+$('scseq').onchange=seqReset;
+
+/* ── the chord under the scale ───────────────────────────────── */
+// Which scale notes belong to the chord that is sounding right now. These are the
+// notes that sound settled on that chord; everything else is passing through.
+const TONEDEG={0:'R',3:'3',4:'3',6:'5',7:'5',8:'5',10:'7',11:'7'};
+let backNow=null;
+function chordToneMarks(){
+  if(!backNow||!$('sctones').checked)return [];
+  const base=((NOTES.indexOf($('scroot').value)+backNow.r)%12+12)%12,out=[];
+  const ivs=BCHORD[backNow.q]||BCHORD[''];
+  const bi=+$('scbox').value,b=bi>=0?boxes()[bi]:null;
+  for(let st=0;st<6;st++)for(let f=0;f<=SCFRETS;f++){
+    if(b&&(f<b.start||f>b.start+b.span))continue;   // the hand is in one place; so is the advice
+    const iv=((pcOf(semiAt(st,f))-base)%12+12)%12;
+    if(ivs.indexOf(iv)>=0)out.push({st:st,f:f,label:TONEDEG[iv]||'',colour:'var(--acc2)'});
+  }
+  return out;
+}
 function playScale(){
   const c=audio();if(c.state==='suspended')c.resume();
   const s0=rootSemis(),ivs=SCALE[$('sctype').value].concat([12]);
@@ -1581,7 +2018,7 @@ function droneOn(){
 }
 // Chord voicings as semitones from the key root, one entry per bar. Written out
 // rather than derived, because a 12-bar is not a run of scale degrees.
-const BCHORD={'':[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11]};
+const BCHORD={'':[0,4,7],m:[0,3,7],dim:[0,3,6],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11]};
 const BACKING={
  'off':null,
  'I–V–vi–IV':[[0,''],[7,''],[9,'m'],[5,'']],
@@ -1605,7 +2042,10 @@ function backTick(b,sub){
   const [r,q]=backBarAt(prog,Math.floor(eb/S.bpb));
   const base=rootSemis()+r-12;                  // an octave under the drone: it is accompaniment
   BCHORD[q].forEach((iv,i)=>pluck(freqOf(base+iv),i*.045,.13));
-  $('scchord').innerHTML='backing: <b style="color:var(--acc)">'+backName(r,q)+'</b>';
+  backNow={r:r,q:q};
+  if($('sctones').checked)paintBoard();
+  $('scchord').innerHTML='backing: <b style="color:var(--acc)">'+backName(r,q)+'</b>'+
+    ($('sctones').checked?' — its notes are marked on the board':'');
 }
 $('scback').onchange=()=>{
   if(BACKING[$('scback').value]){droneOff();$('scchord').textContent=running?'…':'start the metronome';}
@@ -1672,6 +2112,8 @@ $('trplay').onclick=()=>{
     pluck(freqOf(semiAt(sh.set[j],f)),i*1.1+j*.05,.3)));
 };
 ['trroot','trqual','trset','trinv'].forEach(id=>$(id).onchange=drawTriads);
+$('scroot').addEventListener('change',seqReset);
+$('sctype').addEventListener('change',seqReset);
 
 
 /* ── technique: four-finger dexterity drills ───────────────────── */
@@ -2412,6 +2854,64 @@ $('recgo').onclick=()=>{
   }).catch(e=>{micClose(recSub);$('recmsg').textContent=micErr(e);});
 };
 
+/* ── vibrato trainer ───────────────────────────────────────── */
+// Rate from how often the pitch crosses its own average, width from how far it strays.
+// Two crossings to a cycle, which is why the count is halved.
+const VBWIN=1.6;
+function vibrato(samps){
+  if(samps.length<10)return null;
+  const cs=samps.map(x=>x.c),mid=mean(cs),dur=samps[samps.length-1].t-samps[0].t;
+  if(!(dur>0))return null;
+  let cross=0;
+  for(let i=1;i<cs.length;i++)if((cs[i-1]-mid)*(cs[i]-mid)<0)cross++;
+  return {rate:cross/2/dur,
+          width:(Math.max.apply(null,cs)-Math.min.apply(null,cs))/2,
+          centre:mid,dur:dur};
+}
+function vbVerdict(v){
+  if(v.width<8)return ['straight tone','var(--dim)'];
+  if(v.rate<3.5)return ['slow — lean on it a little harder','var(--txt)'];
+  if(v.rate>9)return ['fast and tight — that reads as nerves','var(--txt)'];
+  if(v.width>80)return ['very wide — fine for a held bend, much for a melody','var(--txt)'];
+  if(v.width<18)return ['even, but narrow — push it wider','var(--txt)'];
+  return ['that is a rock vibrato','var(--acc2)'];
+}
+let vbSamp=[];
+function vbScope(){
+  const W=200,H=52;
+  let g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">';
+  g+='<line x1="0" y1="'+(H/2)+'" x2="'+W+'" y2="'+(H/2)+'" stroke="var(--line)"/>';
+  if(vbSamp.length>1){
+    const t0=vbSamp[0].t,span=Math.max(.2,vbSamp[vbSamp.length-1].t-t0);
+    const cs=vbSamp.map(x=>x.c),mid=mean(cs);
+    const pts=vbSamp.map(x=>((x.t-t0)/span*W).toFixed(1)+','+
+      (H/2-Math.max(-H/2+3,Math.min(H/2-3,(x.c-mid)*(H/2-3)/60))).toFixed(1)).join(' ');
+    g+='<polyline points="'+pts+'" fill="none" stroke="var(--acc)" stroke-width="2"/>';
+  }
+  $('vbscope').innerHTML=g+'</svg>';
+}
+function vbFrame(f,buf,t){
+  if(f>0)vbSamp.push({t:t,c:1200*Math.log2(f/440)});
+  while(vbSamp.length&&t-vbSamp[0].t>VBWIN)vbSamp.shift();
+  const v=vibrato(vbSamp);
+  vbScope();
+  if(!v){$('vbbig').textContent='—';$('vbsub').textContent='hold a note and shake it';return;}
+  const say=vbVerdict(v);
+  $('vbbig').textContent=v.width<8?'—':v.rate.toFixed(1)+' Hz';
+  $('vbbig').style.color=say[1];
+  $('vbsub').textContent=Math.round(v.width)+' cents wide   ·   '+say[0];
+}
+function vbStop(){micClose(vbFrame);vbSamp=[];$('vbbox').style.display='none';
+  $('vbgo').textContent='Use the microphone';}
+$('vbgo').onclick=()=>{
+  if(micSubs.has(vbFrame))return vbStop();
+  $('vbmsg').textContent='asking for the microphone…';
+  micOpen(vbFrame).then(()=>{
+    $('vbmsg').textContent='';$('vbbox').style.display='';
+    $('vbgo').textContent='Stop';vbSamp=[];vbScope();
+  }).catch(e=>{micClose(vbFrame);$('vbmsg').textContent=micErr(e);});
+};
+
 /* ── boot ──────────────────────────────────────────────────────── */
 drawSeq();drawStrings();bnStrings();drawTheory();drawTriads();drawMovable();drawAnswers();fbReset();drawScale();techShow(techAt(0));drawRhythm(-1);rdReset();cmShowBest();drawRoutine();drawProgress();render(0);
 $('tabname').textContent=document.querySelector('nav button.on').textContent;
@@ -2425,7 +2925,7 @@ function applyTheme(){
 }
 $('theme').onclick=()=>{S.theme=S.theme==='light'?'dark':'light';save();applyTheme();};
 applyTheme();
-beatHook=(b,sub)=>{techTick(b,sub);rhyTick(b,sub);backTick(b,sub);};
+beatHook=(b,sub)=>{techTick(b,sub);rhyTick(b,sub);backTick(b,sub);seqTick(b,sub);};
 window.addEventListener('keydown',e=>{
   if(e.code==='Space'&&e.target===document.body){e.preventDefault();running?stop():start();}
 });
@@ -2922,6 +3422,158 @@ if(location.hash==='#test'){
     eq(t.every(c=>semiAt(c.st,c.f)===semiAt(0,5)+12),true,'every target is that exact pitch');
     eq(fbTargets({st:0,f:0},-12).length,0,'nothing below the lowest string');
     $('fbmode').value=m;
+  })();
+  (function(){                                  // the modes really are one scale, rotated
+    const maj=SCALE.major;
+    const rotate=d=>{const off=maj[d];return maj.map((_,i)=>((maj[(i+d)%7]-off)%12+12)%12);};
+    eq(SCALE.dorian.join(),rotate(1).join(),'dorian is the major scale from its 2nd');
+    eq(SCALE.phrygian.join(),rotate(2).join(),'phrygian from the 3rd');
+    eq(SCALE.lydian.join(),rotate(3).join(),'lydian from the 4th');
+    eq(SCALE.mixolydian.join(),rotate(4).join(),'mixolydian from the 5th');
+    eq(SCALE.minor.join(),rotate(5).join(),'the natural minor is aeolian, from the 6th');
+    eq(SCALE.locrian.join(),rotate(6).join(),'locrian from the 7th');
+    eq(MODES.length,7,'seven modes, no more');
+    eq(MODES.every(m=>SCALE[m[1]]&&SCALE[m[1]].length===7),true,'each one names a scale we have');
+    eq(MODES.map(m=>m[2]).join(),'1,2,3,4,5,6,7','and they are listed in order');
+    eq(SCALE.lydian.indexOf(6)>=0,true,'lydian is the one with the sharp 4th');
+    eq(SCALE.mixolydian.indexOf(10)>=0&&SCALE.mixolydian.indexOf(4)>=0,true,
+       'mixolydian keeps the major 3rd and flattens the 7th');
+  })();
+  (function(){                                  // bars of silence
+    eq(gapSilent(0,4,0,2,2),false,'the first bar plays');
+    eq(gapSilent(4,4,0,2,2),false,'so does the second');
+    eq(gapSilent(8,4,0,2,2),true,'the third drops out');
+    eq(gapSilent(15,4,0,2,2),true,'and the fourth');
+    eq(gapSilent(16,4,0,2,2),false,'then it comes back');
+    eq(gapSilent(100,4,0,2,0),false,'no silent bars means it never stops');
+    eq(gapSilent(0,4,4,2,2),false,'the count-in always sounds');
+    eq(gapSilent(4,4,4,2,2),false,'and the bar after it is bar one');
+    eq(gapSilent(12,4,4,2,2),true,'the cycle counts from the music, not the count-in');
+  })();
+  (function(){                                  // scale sequences
+    eq(seqOrder(6,'straight').join(),'0,1,2,3,4,5,5,4,3,2,1,0','straight up and back');
+    eq(seqOrder(6,'fours').slice(0,8).join(),'0,1,2,3,1,2,3,4','fours start a run from each note');
+    eq(seqOrder(6,'fours').length,24,'three groups of four, each way');
+    eq(seqOrder(6,'threes').slice(0,6).join(),'0,1,2,1,2,3','and threes the same idea');
+    eq(seqOrder(6,'thirds').slice(0,6).join(),'0,2,1,3,2,4','thirds skip a note each time');
+    eq(seqOrder(3,'fours').join(),'0,1,2,2,1,0','too few notes for a group: just run them');
+    eq(seqOrder(0,'fours').length,0,'an empty box is not a crash');
+    const half=seqOrder(7,'threes');
+    eq(half.slice(0,half.length/2).reverse().join(),half.slice(half.length/2).join(),
+       'the way down is the way up, backwards');
+  })();
+  (function(){                                  // the notes a sequence walks
+    const r=$('scroot').value,t=$('sctype').value,bx=$('scbox').value;
+    $('scroot').value='A';$('sctype').value='minor pentatonic';drawScale();$('scbox').value='0';
+    const ns=boxNotes();
+    eq(ns.length>0,true,'box one has notes in it');
+    eq(ns.every((n,i)=>i===0||semiAt(ns[i-1].st,ns[i-1].f)<=semiAt(n.st,n.f)),true,
+       'and they come back lowest pitch first');
+    eq(ns.every(n=>scaleNotes().indexOf(noteAt(n.st,n.f))>=0),true,'every one is in the scale');
+    $('scroot').value=r;$('sctype').value=t;drawScale();$('scbox').value=bx;drawScale();
+  })();
+  (function(){                                  // chord tones over the backing
+    const r=$('scroot').value,on=$('sctones').checked,was=backNow;
+    $('scroot').value='A';$('sctones').checked=true;
+    backNow={r:0,q:''};
+    const m=chordToneMarks();
+    eq(m.length>0,true,'an A major chord lights up some notes');
+    eq(m.every(x=>['A','C#','E'].indexOf(noteAt(x.st,x.f))>=0),true,'exactly its own three');
+    eq(m.filter(x=>noteAt(x.st,x.f)==='A').every(x=>x.label==='R'),true,'the root is marked R');
+    eq(m.filter(x=>noteAt(x.st,x.f)==='C#').every(x=>x.label==='3'),true,'the third as 3');
+    backNow={r:7,q:'7'};
+    const d=chordToneMarks();
+    eq(d.every(x=>['E','G#','B','D'].indexOf(noteAt(x.st,x.f))>=0),true,
+       'and an E7 brings its flat seventh along');
+    eq(d.some(x=>x.label==='7'),true,'which is labelled');
+    $('sctones').checked=false;
+    eq(chordToneMarks().length,0,'unticked, nothing is marked');
+    $('scroot').value=r;$('sctones').checked=on;backNow=was;
+  })();
+  (function(){                                  // vibrato
+    const mk=(hz,cents,secs)=>{const out=[];
+      for(let i=0;i<secs*60;i++){const t=i/60;out.push({t:t,c:cents*Math.sin(2*Math.PI*hz*t)});}
+      return out;};
+    const v=vibrato(mk(6,30,1.5));
+    eq(Math.round(v.rate),6,'six wobbles a second reads as six');
+    eq(Math.abs(v.width-30)<2,true,'and thirty cents either side as thirty');
+    eq(Math.round(vibrato(mk(3,40,1.5)).rate),3,'a slow one too');
+    const flat=vibrato(mk(6,1,1.5));
+    eq(flat.width<8,true,'a steady note has no width');
+    eq(vbVerdict(flat)[0],'straight tone','and is called one');
+    eq(vbVerdict({rate:6,width:30})[0],'that is a rock vibrato','six and thirty is the target');
+    eq(vbVerdict({rate:12,width:30})[0].indexOf('fast')>=0,true,'too fast is called out');
+    eq(vbVerdict({rate:2,width:30})[0].indexOf('slow')>=0,true,'and too slow');
+    eq(vibrato([{t:0,c:0}]),null,'one sample is not a measurement');
+  })();
+  (function(){                                  // chord function and cadences
+    const k=$('key').value,m=$('mode').value;
+    $('key').value='C';$('mode').value='major';
+    eq(degreeTriad(0).name,'C','I in C is C');
+    eq(degreeTriad(4).name,'G','V is G');
+    eq(degreeTriad(5).name,'Am','vi is A minor');
+    eq(degreeTriad(6).q,'dim','and the seventh is diminished');
+    eq(degreeTriad(6).deg,'vii°','which the numeral says too');
+    eq(CADENCES.map(c=>c[2].map(d=>degreeTriad(d).name).join('-')).join(','),
+       'G-C,F-C,C-G,G-Am','the four cadences in C');
+    eq(FUNCS.major.reduce((n,g)=>n+g[1].length,0),7,'every chord has a job');
+    eq(FUNCS.major.map(g=>g[1].join()).join('|'),'0,2,5|1,3|4,6','home, away, tension');
+    eq(lowSemis(0),-9,'C sits below the A it is measured from');
+    eq(Math.round(freqOf(lowSemis(0))),262,'which is middle C');
+    eq(OUTSIDE.major.every(o=>BCHORD[o[2]]),true,'every outside chord is playable');
+    eq(outName(10,'♭VII',false),'B♭','a flat degree is spelled with a flat');
+    eq(outName(10,'♭VII',true),'Bb','and plainly when it goes into the sequence');
+    eq(outName(2,'V/V',false),'D','a secondary dominant keeps the ordinary spelling');
+    eq(parseChord(outName(10,'♭VII',true)+'').pc,10,'and the sequence can still read it');
+    eq(!!SHAPES['Bb'],true,'B flat is a shape the app knows');
+    eq(OUTSIDE.major.filter(o=>o[3]==='secondary').length,4,'four secondary dominants');
+    eq(OUTSIDE.major.filter(o=>o[3]==='secondary').every(o=>o[2]==='7'),true,
+       'and every one of them is a dominant 7th');
+    $('key').value=k;$('mode').value=m;
+  })();
+  (function(){                                  // key signatures
+    eq(keySig(0,'major').count,0,'C major has none');
+    eq(keySig(7,'major').names.join(),'F','G major has one sharp, F');
+    eq(keySig(2,'major').names.join(),'F,C','D major two');
+    eq(keySig(4,'major').count,4,'E major four');
+    eq(keySig(5,'major').sharp,false,'F major is flat');
+    eq(keySig(5,'major').names.join(),'B','and the flat is B');
+    eq(keySig(10,'major').names.join(),'B,E','B flat major has two');
+    eq(keySig(9,'minor').count,0,'A minor has none, like its relative');
+    eq(keySig(4,'minor').names.join(),'F','E minor borrows the sharp from G major');
+    eq(keySig(2,'minor').names.join(),'B','and D minor the flat from F major');
+    eq(SHARPSTEP[0],staffStep('F',5),'the first sharp sits on the top line');
+    eq(SHARPSTEP[1],staffStep('C',5),'the second in the third space');
+    eq(SHARPSTEP[4],staffStep('A',4),'the fifth below the middle');
+    eq(FLATSTEP[0],staffStep('B',4),'the first flat on the middle line');
+    eq(FLATSTEP[1],staffStep('E',5),'the second in the top space');
+    eq(SHARPORDER.slice().reverse().join(),FLATORDER.join(),'flats are sharps backwards');
+    eq(keyName(10),'B♭','a flat key is written with its flat');
+    eq(keyName(2),'D','a sharp-side key is not');
+    eq(sigSvg(keySig(2,'major')).split('♯').length-1,2,'two sharps get drawn');
+  })();
+  (function(){                                  // numbers and transposing
+    eq(nashville(['G','D','Em','C'],7,'major').join(),'1,5,6m,4','a I-V-vi-IV in G');
+    eq(nashville(['C','F','G'],0,'major').join(),'1,4,5','the three-chord song');
+    eq(nashville(['A#'],0,'major').join(),'♭7','a borrowed chord keeps its flat');
+    eq(nashville(['Am','Bdim'],9,'minor').join(),'1m,2°','minor keys count the same way');
+    eq(transposeName('Em',5),'Am','up a fourth');
+    eq(transposeName('G7',2),'A7','the suffix comes along');
+    eq(transposeName('F (E shape)',1),'F# (E shape)','and so does a shape name');
+    eq(transposeName('nonsense',3),'nonsense','what cannot be read is left alone');
+    eq(transposeName('C',-1),'B','down a semitone wraps round the bottom');
+  })();
+  (function(){                                  // the key on three strings
+    const k=$('key').value,m=$('mode').value;
+    $('key').value='C';$('mode').value='major';
+    const set=STRSETS['1–2–3 (top)'],chain=keyChain(set,15);
+    eq(chain.length,7,'seven chords in the key');
+    eq(chain.map(e=>e.name).join(),'C,Dm,Em,F,G,Am,Bdim','and they are the right seven');
+    eq(chain.every(e=>e.shape.frets.every(f=>f>=0&&f<=15)),true,'all of it on the board');
+    eq(chain.every(e=>e.shape.deg.filter(d=>d==='R').length===1),true,'each has one root');
+    eq(chain.slice(1).every((e,i)=>Math.abs(e.shape.at-chain[i].shape.at)<=5),true,
+       'and the hand never has to jump more than five frets');
+    $('key').value=k;$('mode').value=m;
   })();
   document.title='GuitarHub — tests pass';
   $('now').textContent='✓ tests pass';

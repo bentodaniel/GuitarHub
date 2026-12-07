@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GuitarHub</title>
+<style>
+  :root{
+    --bg:#101316; --panel:#181c21; --line:#262c33; --txt:#e8eaed;
+    --dim:#8b949e; --acc:#f0a830; --acc2:#4ec9a0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:16px/1.45 ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  h1{font-size:18px;margin:0;letter-spacing:.5px}
+  h1 span{color:var(--acc)}
+  nav{display:flex;gap:4px;margin-left:auto}
+  nav button{background:none;border:1px solid transparent;color:var(--dim);
+             padding:6px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+  nav button.on{color:var(--txt);background:var(--panel);border-color:var(--line)}
+  main{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+  section{display:none}
+  section.on{display:block}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end}
+  label{display:block;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+  input[type=number],select{background:var(--bg);color:var(--txt);border:1px solid var(--line);
+       border-radius:6px;padding:7px 8px;font-size:15px;min-width:72px}
+  input[type=range]{accent-color:var(--acc);width:100%}
+  button.btn{background:var(--acc);color:#15181b;border:0;border-radius:8px;padding:10px 20px;
+       font-size:16px;font-weight:600;cursor:pointer}
+  button.btn.ghost{background:none;color:var(--txt);border:1px solid var(--line);font-weight:400}
+  .stage{text-align:center;padding:8px 0 4px}
+  .nowchord{font-size:clamp(56px,16vw,120px);font-weight:700;line-height:1;letter-spacing:-2px}
+  .nextchord{color:var(--dim);font-size:18px;margin-top:6px}
+  .nextchord b{color:var(--acc2);font-weight:600}
+  .dots{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
+  .strum{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  .strum div{width:52px;text-align:center}
+  .strum b{display:block;font-size:30px;line-height:1.3;border-radius:8px;
+           background:var(--bg);border:1px solid var(--line);color:var(--txt);font-weight:400}
+  .strum b.rest{color:#333a42}
+  .strum b.on{border-color:var(--acc);background:#2a2113;color:var(--acc)}
+  .strum s{display:block;text-decoration:none;color:var(--dim);font-size:12px;margin-top:4px}
+  .dot{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .05s}
+  .dot.hit{background:var(--acc)}
+  .dot.hit.one{background:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 8px 5px 12px;
+        display:flex;align-items:center;gap:6px;font-size:15px}
+  .chip.cur{border-color:var(--acc);color:var(--acc)}
+  .chip x{cursor:pointer;color:var(--dim);font-size:14px;padding:0 2px}
+  .chip x:hover{color:#ff6b6b}
+  .pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .pick button{background:var(--bg);border:1px solid var(--line);color:var(--txt);
+       border-radius:6px;padding:5px 9px;cursor:pointer;font-size:14px}
+  .pick button:hover{border-color:var(--acc)}
+  .strings{display:flex;flex-wrap:wrap;gap:10px}
+  .strings button{flex:1 1 110px;background:var(--bg);border:1px solid var(--line);color:var(--txt);
+       border-radius:8px;padding:14px 8px;cursor:pointer;font-size:15px}
+  .strings button small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+  .strings button.on{border-color:var(--acc);color:var(--acc)}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  td.deg{color:var(--acc2);font-family:ui-monospace,monospace}
+  p.hint{color:var(--dim);font-size:13px;margin:8px 0 0}
+  h2{font-size:14px;color:var(--dim);text-transform:uppercase;letter-spacing:.8px;margin:0 0 12px}
+  .flex{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+  #routbar{position:fixed;right:16px;bottom:16px;background:var(--panel);border:1px solid var(--acc);
+    border-radius:10px;padding:10px 14px;cursor:pointer;display:none;z-index:9;font-size:15px}
+  #routbar b{color:var(--acc)}
+  .step{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .step.now{color:var(--acc)}
+  .step span{flex:1}
+  .step x{cursor:pointer;color:var(--dim)}
+  .step x:hover{color:#ff6b6b}
+</style>
+</head>
+<body>
+<header>
+  <h1>Guitar<span>Hub</span></h1>
+  <nav>
+    <button data-tab="practice" class="on">Chord changes</button>
+    <button data-tab="routine">Routine</button>
+    <button data-tab="tuner">Tuner</button>
+    <button data-tab="ear">Ear training</button>
+    <button data-tab="fret">Fretboard</button>
+    <button data-tab="read">Reading</button>
+    <button data-tab="rhythm">Rhythm</button>
+    <button data-tab="tech">Technique</button>
+    <button data-tab="scales">Scales</button>
+    <button data-tab="theory">Theory</button>
+  </nav>
+</header>
+
+<main>
+<!-- ───────── practice ───────── -->
+<section id="practice" class="on">
+  <div class="panel">
+    <div class="stage">
+      <div class="nowchord" id="now">—</div>
+      <div class="nextchord">next: <b id="next">—</b> <span id="left"></span></div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="flex" style="margin-top:12px">
+      <button class="btn transport" id="play">Start</button>
+      <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+        <input type="checkbox" id="shuffle"> shuffle
+      </label>
+      <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+        <input type="checkbox" id="mute"> mute click
+      </label>
+    </div>
+  </div>
+
+  <div class="panel" id="shapebox">
+    <h2>Shape</h2>
+    <div class="flex"><div id="diag"></div></div>
+  </div>
+  <div class="panel">
+    <h2>Tempo &amp; timing</h2>
+    <div class="row">
+      <div><label for="bpm">BPM</label><input type="number" id="bpm" class="bpm" min="30" max="260" value="70"></div>
+      <div><label for="bpb">Beats / bar</label><input type="number" id="bpb" min="1" max="12" value="4"></div>
+      <div><label for="bpc">Bars / chord</label><input type="number" id="bpc" min="1" max="8" value="1"></div>
+      <div><label for="sub">Click on</label><select id="sub">
+        <option value="1">quarter notes</option><option value="2">eighths</option>
+        <option value="3">triplets</option><option value="4">sixteenths</option>
+      </select></div>
+      <div><label style="visibility:hidden">x</label><button class="btn ghost" id="tap">Tap tempo</button></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="countin"> count in a bar
+        </label></div>
+    </div>
+    <input type="range" id="bpmr" class="bpm" min="30" max="260" value="70" style="margin-top:14px">
+  </div>
+
+  <div class="panel">
+    <h2>Chord sequence</h2>
+    <div class="chips" id="seq"></div>
+    <div class="pick" id="pick"></div>
+    <p class="hint">Click a chord to add it. Presets: <span id="presets"></span></p>
+  </div>
+
+  <div class="panel">
+    <h2>One-minute changes</h2>
+    <div class="row">
+      <div><label for="cmA">From</label><select id="cmA"></select></div>
+      <div><label for="cmB">To</label><select id="cmB"></select></div>
+      <div><label style="visibility:hidden">x</label><button class="btn" id="cmgo">Start 60 s</button></div>
+    </div>
+    <div class="stage" style="padding:14px 0 0">
+      <div id="cmclock" style="font-size:clamp(34px,9vw,56px);font-weight:700;line-height:1">60</div>
+      <div id="cmbest" style="color:var(--dim);margin-top:6px"></div>
+      <div id="cmentry" style="margin-top:10px;display:none">
+        <label style="display:inline">how many changes?</label>
+        <input type="number" id="cmcount" min="0" max="400" style="width:90px">
+        <button class="btn ghost" id="cmsave">Save</button>
+      </div>
+    </div>
+    <p class="hint">Change between the two chords cleanly, over and over, for a minute, counting
+      as you go — both hands are busy, so the app keeps time and you keep the count. A clean
+      change that is late beats a fast one that buzzes. Twenty is a start, sixty is fluent.</p>
+  </div>
+
+</section>
+
+<!-- ───────── routine ───────── -->
+<section id="routine">
+  <div class="panel">
+    <div class="stage">
+      <div id="routnow" style="font-size:22px;color:var(--dim)">No routine running.</div>
+      <div id="routclock" style="font-size:clamp(40px,11vw,68px);font-weight:700;line-height:1.1">—</div>
+      <div id="routnext" style="color:var(--dim)"></div>
+    </div>
+    <div class="flex" style="margin-top:10px">
+      <button class="btn" id="routgo">Start routine</button>
+      <button class="btn ghost" id="routskip">Skip step</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>The plan</h2>
+    <div id="routlist"></div>
+    <div class="row" style="margin-top:14px">
+      <div><label for="routtab">Add</label><select id="routtab"></select></div>
+      <div><label for="routmin">Minutes</label><input type="number" id="routmin" min="1" max="60" value="5"></div>
+      <div><label style="visibility:hidden">x</label><button class="btn ghost" id="routadd">Add step</button></div>
+      <div><label style="visibility:hidden">x</label><button class="btn ghost" id="routdef">Use the starter plan</button></div>
+    </div>
+    <p class="hint">Twenty minutes every day beats two hours on Sunday. The routine switches tabs
+      for you and keeps a timer in the corner, so you practise instead of deciding what to practise.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Progress</h2>
+    <div id="progress"></div>
+    <p class="hint">Accuracy per drill, by day, for the last two weeks. The one-minute changes
+      row shows the count, not a percentage. It only fills in on days you actually practise.</p>
+  </div>
+</section>
+
+<!-- ───────── tuner ───────── -->
+<section id="tuner">
+  <div class="panel">
+    <h2>Microphone tuner</h2>
+    <div class="flex">
+      <button class="btn" id="micgo">Use the microphone</button>
+      <span id="micmsg" style="color:var(--dim);font-size:14px"></span>
+    </div>
+    <div id="micbox" style="display:none;text-align:center;margin-top:12px">
+      <div id="micnote" style="font-size:clamp(44px,13vw,88px);font-weight:700;line-height:1">—</div>
+      <div id="miccents" style="color:var(--dim);min-height:22px"></div>
+      <div style="position:relative;height:32px;max-width:420px;margin:12px auto 0;
+                  border:1px solid var(--line);border-radius:7px;background:var(--bg)">
+        <div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)"></div>
+        <div id="micneedle" style="position:absolute;top:4px;bottom:4px;width:5px;border-radius:3px;
+             background:var(--acc);left:50%;transition:left .06s linear"></div>
+      </div>
+      <div style="max-width:420px;margin:4px auto 0;display:flex;justify-content:space-between;
+                  color:var(--dim);font-size:12px"><span>♭ flat</span><span>in tune</span><span>sharp ♯</span></div>
+    </div>
+    <p class="hint">Play one string on its own and let it ring. The needle shows how many cents
+      off you are — inside five either way is in tune, and the readout turns green. Pitch gets
+      unreliable on a dying note, so pick again rather than chasing the last of it. The
+      microphone stops when you leave this tab.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Reference tones — tune by ear</h2>
+    <div class="row" style="margin-bottom:14px">
+      <div><label for="tuning">Tuning</label><select id="tuning"></select></div>
+      <div><label for="a4">A4 reference (Hz)</label><input type="number" id="a4" min="400" max="470" step="0.5" value="440"></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="loop" checked> repeat until stopped
+        </label>
+      </div>
+    </div>
+    <div class="strings" id="strs"></div>
+    <p class="hint">Play the open string, then bend the peg until the beating between the two
+      notes disappears. Tones are plucked every 2.5 s while repeat is on.</p>
+  </div>
+</section>
+
+<!-- ───────── ear training ───────── -->
+<section id="ear">
+  <div class="panel">
+    <div class="row">
+      <div><label for="drill">Drill</label><select id="drill">
+        <option value="iv">Intervals</option><option value="ch">Chord quality</option>
+        <option value="pr">Chord progressions</option>
+      </select></div>
+      <div id="ivopts"><label for="ivset">Intervals</label><select id="ivset">
+        <option value="easy">easy — m3 M3 P4 P5 octave</option>
+        <option value="common">common — add M2 M6</option>
+        <option value="all">all twelve</option>
+      </select></div>
+      <div id="dirbox"><label for="dir">Played</label><select id="dir">
+        <option value="up">ascending</option><option value="down">descending</option>
+        <option value="both">asc + desc mixed</option><option value="harm">together</option>
+      </select></div>
+      <div id="propts" style="display:none"><label for="prset">Progressions</label><select id="prset">
+        <option value="4">the four everyone uses</option>
+        <option value="6">all six</option>
+      </select></div>
+      <div id="chopts" style="display:none"><label for="chset">Chords</label><select id="chset">
+        <option value="2">major / minor</option>
+        <option value="5">triads — + dim aug sus4</option>
+        <option value="8">with 7ths</option>
+      </select></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="stage">
+      <div id="earstate" style="font-size:22px;color:var(--dim)">Press play to hear the first one.</div>
+      <div id="earfb" style="font-size:18px;min-height:26px;margin-top:10px"></div>
+    </div>
+    <div class="flex" style="margin-top:8px">
+      <button class="btn" id="earplay">Play</button>
+      <button class="btn ghost" id="earreplay">Replay</button>
+      <span style="color:var(--dim);font-size:14px">score <b id="score" style="color:var(--txt)">0 / 0</b>
+        <span id="streak"></span></span>
+    </div>
+    <div class="pick" id="answers" style="justify-content:center;margin-top:16px"></div>
+  </div>
+  <p class="hint">Sing the answer back before you click it — naming it is the slow half.
+    A wrong guess holds the question so you can replay it.</p>
+</section>
+
+<!-- ───────── fretboard ───────── -->
+<section id="fret">
+  <div class="panel">
+    <div class="row">
+      <div><label for="fbmode">Drill</label><select id="fbmode">
+        <option value="name">Name the note — I point, you name it</option>
+        <option value="find">Find the note — I name it, you point</option>
+      </select></div>
+      <div><label for="fbmax">Up to fret</label><select id="fbmax">
+        <option value="5">5</option><option value="12" selected>12</option>
+      </select></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="fbnat" checked> naturals only
+        </label></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="fbhear" checked> play it
+        </label></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="stage">
+      <div id="fbprompt" style="font-size:22px;color:var(--dim)">Press start for the first one.</div>
+      <div id="fbfb" style="font-size:18px;min-height:26px;margin-top:8px"></div>
+    </div>
+    <div id="board" style="margin:4px 0 8px;text-align:center"></div>
+    <div class="pick" id="fbanswers" style="justify-content:center"></div>
+    <div class="flex" style="margin-top:14px">
+      <button class="btn" id="fbgo">Start</button>
+      <span style="color:var(--dim);font-size:14px">score <b id="fbscore" style="color:var(--txt)">0 / 0</b>
+        <span id="fbstreak"></span></span>
+    </div>
+  </div>
+  <p class="hint">Standard tuning. Naturals first — the sharps sit between them, so the open
+    letters are the map worth owning. Frets 0–5 until that is automatic, then open it up to 12.</p>
+</section>
+
+<!-- ───────── reading ───────── -->
+<section id="read">
+  <div class="panel">
+    <div class="row">
+      <div><label for="rdmode">Drill</label><select id="rdmode">
+        <option value="name">Name the note</option>
+        <option value="find">Find it on the neck</option>
+      </select></div>
+      <div><label for="rdrange">Range</label><select id="rdrange">
+        <option value="4">open position — frets 0 to 4</option>
+        <option value="7">frets 0 to 7</option>
+        <option value="12">frets 0 to 12</option>
+      </select></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="rdsharp"> include sharps
+        </label></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="rdhear" checked> play it
+        </label></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div style="text-align:center" id="staff"></div>
+    <div id="rdfb" style="font-size:18px;min-height:26px;text-align:center"></div>
+    <div id="rdboard" style="margin:8px 0;text-align:center"></div>
+    <div class="pick" id="rdanswers" style="justify-content:center"></div>
+    <div class="flex" style="margin-top:14px">
+      <button class="btn" id="rdgo">Start</button>
+      <span style="color:var(--dim);font-size:14px">score <b id="rdscore" style="color:var(--txt)">0 / 0</b>
+        <span id="rdstreak"></span></span>
+    </div>
+  </div>
+  <p class="hint">Guitar is written in the treble clef an octave above where it sounds, so the
+    open low E is written E3, three ledger lines below the staff, and the open high e is the top
+    space. Middle C is the B string at the first fret. Start in open position: those are the notes
+    that turn up in nearly every beginner piece.</p>
+  <p class="hint">Say the letter out loud before you answer. Reading is recognising the shape on
+    the staff, not counting lines up from the bottom every time.</p>
+</section>
+
+<!-- ───────── rhythm ───────── -->
+<section id="rhythm">
+  <div class="panel">
+    <div class="row">
+      <div><label for="rpat">Pattern</label><select id="rpat"></select></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="rchord" checked> follow the chord sequence
+        </label></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="stage">
+      <div id="rchordname" style="font-size:clamp(40px,11vw,72px);font-weight:700;line-height:1">—</div>
+    </div>
+    <div class="strum" id="rgrid" style="margin:18px 0 6px"></div>
+    <div class="flex" style="margin-top:14px">
+      <button class="btn transport">Start</button>
+      <div class="dots" style="margin:0"></div>
+    </div>
+  </div>
+  <p class="hint">Your strumming hand never stops — it keeps going down on the numbers and up
+    on the &amp;s whether or not a strum is marked. A dot is a miss, not a pause: the hand still
+    travels, it just does not touch the strings. That is what makes a pattern sound even.</p>
+  <p class="hint">Picking a pattern sets the click to eighths and the bar to four beats, so every
+    cell gets a click. Chords come from the Chord changes tab, so build the progression there and
+    strum it here.</p>
+</section>
+
+<!-- ───────── technique ───────── -->
+<section id="tech">
+  <div class="panel">
+    <div class="row">
+      <div><label for="tord">Finger order</label><select id="tord"></select></div>
+      <div><label for="tpath">Across the strings</label><select id="tpath">
+        <option value="updown">up and back — 6 to 1 to 6</option>
+        <option value="up">up only — 6 to 1</option>
+        <option value="skip">string skipping</option>
+      </select></div>
+      <div><label for="tfret">Start fret</label><input type="number" id="tfret" min="1" max="9" value="5"></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="twalk"> walk up the neck
+        </label></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="stage">
+      <div id="tbig" style="font-size:clamp(36px,10vw,64px);font-weight:700;line-height:1">finger 1</div>
+      <div id="tsub" style="color:var(--dim);margin-top:6px"></div>
+    </div>
+    <div id="tboard" style="margin:10px 0;text-align:center"></div>
+    <div class="flex">
+      <button class="btn transport">Start</button>
+      <div class="dots" style="margin:0"></div>
+    </div>
+  </div>
+  <p class="hint">One note a click, so the subdivision on the Tempo panel is your note value.
+    Start slow enough that every note is clean — the point is the hand, not the speed. Keep each
+    finger down once it has played, lift only when the string changes, and let the pinky do its
+    own work rather than the ring finger dragging it along.</p>
+  <p class="hint">The 24 orders are every way of putting four fingers in sequence. 1-2-3-4 is
+    the easy one; 1-3-2-4 and 2-4-1-3 are the ones that find the weakness. Walking up the neck
+    moves the pattern a fret each pass, so the stretch changes under you.</p>
+</section>
+
+<!-- ───────── scales ───────── -->
+<section id="scales">
+  <div class="panel">
+    <div class="row">
+      <div><label for="scroot">Root</label><select id="scroot"></select></div>
+      <div><label for="sctype">Scale</label><select id="sctype"></select></div>
+      <div><label for="scbox">Position</label><select id="scbox"></select></div>
+      <div><label style="visibility:hidden">x</label>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="scfing"> finger numbers
+        </label></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn" id="dronebtn">Drone on</button></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn ghost" id="scplay">Play the scale</button></div>
+    </div>
+    <div style="margin-top:14px;display:flex;gap:12px;align-items:center">
+      <label style="margin:0;white-space:nowrap">Drone level</label>
+      <input type="range" id="dronevol" min="0" max="40" value="14">
+    </div>
+    <div style="margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+      <button class="btn ghost transport" id="scmet">Start</button>
+      <label style="margin:0;white-space:nowrap">BPM</label>
+      <input type="number" id="scbpm" class="bpm" min="30" max="260" style="width:78px;min-width:0">
+      <input type="range" id="scbpmr" class="bpm" min="30" max="260" style="flex:1 1 120px;width:auto">
+      <div class="dots" id="scdots" style="margin:0"></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="scnotes" style="text-align:center;font-size:20px;margin-bottom:4px"></div>
+    <div id="scsteps" style="text-align:center;color:var(--dim);font-size:13px;margin-bottom:12px"></div>
+    <div id="scboard" style="text-align:center"></div>
+  </div>
+  <p class="hint">The metronome here is the one from the Chord changes tab — same tempo, same
+    transport, so starting it in either place starts it in both, and its accent follows the
+    beats-per-bar set over there. Run it under the drone and play the box a note to the click.</p>
+  <p class="hint">Finger numbers put the index at the box's first fret and one finger per
+    fret after it, so the hand never moves inside a box. In open position the index takes fret 1
+    and <b>o</b> means an open string.</p>
+  <p class="hint">The five CAGED boxes sit at the pentatonic intervals above the 6th-string
+    root, which is why there are five of them. Each box puts the root at its lowest fret; a box
+    that would run off the end is shown an octave lower, where it is the same shape. Greyed dots
+    are the rest of the scale, there for context.</p>
+  <p class="hint">Turn the drone on and play the shape slowly against it — the root will start
+    sounding like home and the other degrees get their own flavour. That ear is what the drone
+    is for; the dots are only the map. The drone stops when you leave this tab.</p>
+</section>
+
+<!-- ───────── theory ───────── -->
+<section id="theory">
+  <div class="panel">
+    <h2>Chords in a key</h2>
+    <div class="row">
+      <div><label for="key">Key</label><select id="key"></select></div>
+      <div><label for="mode">Mode</label><select id="mode">
+        <option value="major">major</option><option value="minor">minor (natural)</option>
+      </select></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn ghost" id="sendall">Send all to practice</button></div>
+    </div>
+    <table style="margin-top:14px"><thead><tr><th>Degree</th><th>Chord</th><th>Notes</th><th></th></tr></thead>
+      <tbody id="diatonic"></tbody></table>
+    <p class="hint">Numerals in caps are major, lowercase minor, ° diminished. The I, IV and V
+      chords carry most songs; vi is the usual relative-minor detour.</p>
+  </div>
+  <div class="panel">
+    <h2>Circle of fifths</h2>
+    <div style="text-align:center" id="circle"></div>
+    <p class="hint">A step clockwise adds a sharp, a step anti-clockwise adds a flat. Neighbours
+      share most of their notes, which is why a song wanders to them and not to the far side —
+      and why the three chords either side of your key are the ones that sound like they belong.
+      Inside each major sits its relative minor: same notes, different home. Click either ring.</p>
+  </div>
+
+  <div class="panel">
+    <h2>How chords are built</h2>
+    <table><thead><tr><th>Chord</th><th>Degrees</th><th>Notes on this root</th></tr></thead>
+      <tbody id="formulas"></tbody></table>
+    <p class="hint">Stack the degrees on any root and you have the chord — a major and a minor
+      differ by one note, the third. Everything past the 7th is the same five shapes with one
+      more note piled on.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Interval cheatsheet (semitones from the root)</h2>
+    <table><tbody id="ivals"></tbody></table>
+  </div>
+</section>
+</main>
+<div id="routbar"></div>
+
+<script>
+'use strict';
+const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+
+/* ── chord shapes: low E → high e, x = muted ───────────────────── */
+const SHAPES={
+ 'E':'022100','Em':'022000','E7':'020100','Em7':'020000','Esus4':'022200',
+ 'A':'x02220','Am':'x02210','A7':'x02020','Am7':'x02010','Asus2':'x02200','Asus4':'x02230',
+ 'D':'xx0232','Dm':'xx0231','D7':'xx0212','Dmaj7':'xx0222','Dsus2':'xx0230','Dsus4':'xx0233',
+ 'G':'320003','G7':'320001','Gmaj7':'320002','Gm':'355333',
+ 'C':'x32010','C7':'x32310','Cmaj7':'x32000','Cadd9':'x32030',
+ 'F':'133211','Fmaj7':'xx3210','Fm':'133111',
+ 'B7':'x21202','Bm':'x24432','Bm7':'x20202','Bb':'x13331'
+};
+const PRESETS={
+ 'I–V–vi–IV (G)':['G','D','Em','C'],
+ '12-bar blues (A)':['A7','A7','A7','A7','D7','D7','A7','A7','E7','D7','A7','E7'],
+ 'Em–C–G–D':['Em','C','G','D'],
+ 'Am–F–C–G':['Am','F','C','G'],
+ 'beginner four':['Em','Am','C','G']
+};
+
+/* ── state ─────────────────────────────────────────────────────── */
+// localStorage is unavailable in some sandboxes (data: URLs, private mode) — never let it be fatal
+const store=v=>{try{return v===undefined?localStorage.getItem('guitarhub')
+  :localStorage.setItem('guitarhub',v)}catch(e){return null}};
+const S=Object.assign({bpm:70,bpb:4,bpc:1,sub:1,count:false,seq:['Em','C','G','D'],shuffle:false,mute:false},
+  JSON.parse(store()||'{}'));
+const save=()=>store(JSON.stringify(S));
+const today=()=>new Date().toISOString().slice(0,10);
+// One row per drill per day: enough to show a trend, small enough to keep forever.
+function logAnswer(drill,ok){
+  const st=S.stats||(S.stats={}),d=st[drill]||(st[drill]={}),e=d[today()]||(d[today()]={r:0,a:0});
+  e.a++;if(ok)e.r++;save();
+  return e;
+}
+const $=id=>document.getElementById(id);
+
+/* ── pure: which chord is sounding on a given beat ─────────────── */
+function chordIndexAt(beat,bpb,bpc,len){
+  return len?Math.floor(beat/(bpb*bpc))%len:0;
+}
+function beatsLeftAt(beat,bpb,bpc){
+  const span=bpb*bpc; return span-(beat%span);
+}
+
+/* ── audio ─────────────────────────────────────────────────────── */
+let ctx=null;
+const audio=()=>ctx||(ctx=new (window.AudioContext||window.webkitAudioContext)());
+function click(t,accent,sub){
+  if(S.mute)return;
+  const c=audio(),o=c.createOscillator(),g=c.createGain();
+  o.frequency.value=accent?1600:(sub?1250:950);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(accent?.45:(sub?.07:.2),t+.002);
+  g.gain.exponentialRampToValueAtTime(.0001,t+.06);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+.09);
+}
+function pluck(freq,delay){
+  const c=audio(),t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
+  o.type='triangle';o.frequency.value=freq;
+  f.type='lowpass';f.frequency.setValueAtTime(freq*8,t);
+  f.frequency.exponentialRampToValueAtTime(freq*2,t+1.5);
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(.35,t+.01);
+  g.gain.exponentialRampToValueAtTime(.0001,t+2.4);
+  o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+2.5);
+}
+
+/* ── metronome: Web Audio clock, 25 ms lookahead ───────────────── */
+let running=false,beat=0,nextT=0,timer=null,plan=[],queue=[];
+// Each chord slot is decided once and never rewritten. Shuffling the live list
+// instead rewrote slots whose beats were already scheduled, so the chord on
+// screen changed mid-bar and then changed again on the next "1".
+function chordAt(idx){
+  if(!S.seq.length)return null;
+  while(plan.length<=idx){
+    const blk=S.seq.slice();
+    if(S.shuffle)for(let i=blk.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[blk[i],blk[j]]=[blk[j],blk[i]];}
+    plan=plan.concat(blk);
+  }
+  return plan[idx];
+}
+const replan=()=>{plan=[];};
+const slotAt=(beat,bpb,bpc)=>Math.floor(beat/(bpb*bpc));
+function scheduler(){
+  const c=audio(),spb=60/S.bpm;
+  while(nextT<c.currentTime+.12){
+    for(let k=0;k<S.sub;k++){
+      const t=nextT+k*spb/S.sub;
+      click(t,k===0&&beat%S.bpb===0,k>0);
+      queue.push({t:t,b:beat,s:k});
+    }
+    nextT+=spb;
+    beat++;
+  }
+}
+// a bar of clicks before the first chord, so you can come in on the 1
+const countBeats=()=>S.count?S.bpb:0;
+// one clock, any number of watchers: (beat, subdivision) on every click
+let beatHook=null;
+function start(){
+  const c=audio();
+  if(c.state==='suspended')c.resume();
+  running=true;beat=0;queue=[];replan();nextT=c.currentTime+.1;
+  timer=setInterval(scheduler,25);
+  setRunLabel();
+  draw();
+}
+function stop(){
+  running=false;clearInterval(timer);timer=null;queue=[];
+  setRunLabel();
+  paintDots(-1);
+  render();
+}
+const toggleRun=()=>running?stop():start();
+document.querySelectorAll('.transport').forEach(b=>b.onclick=toggleRun);
+
+/* ── UI paint, driven off the audio clock ──────────────────────── */
+function paintDots(cur){
+  document.querySelectorAll('.dots').forEach(d=>{
+    if(d.children.length!==S.bpb){
+      d.innerHTML='';
+      for(let i=0;i<S.bpb;i++)d.insertAdjacentHTML('beforeend','<div class="dot"></div>');
+    }
+    [...d.children].forEach((el,i)=>{
+      el.className='dot'+(i===cur?' hit'+(i===0?' one':''):'');
+    });
+  });
+}
+// one metronome, two sets of controls: both buttons say what it is doing
+function setRunLabel(){
+  const t=running?'Stop':'Start';
+  document.querySelectorAll('.transport').forEach(b=>b.textContent=t);
+}
+function render(b){
+  const bb=b??0,eb=bb-countBeats(),idx=eb<0?0:slotAt(eb,S.bpb,S.bpc);
+  const cur=chordAt(idx)||'—',nxt=chordAt(idx+1)||'—';
+  $('now').textContent=cur;
+  $('next').textContent=nxt;
+  const left=S.seq.length?beatsLeftAt(Math.max(eb,0),S.bpb,S.bpc):0;
+  $('left').textContent=!running?'':eb<0?'starts in '+(-eb)+' beat'+(eb===-1?'':'s')
+    :'in '+left+' beat'+(left===1?'':'s');
+  paintDots(running?bb%S.bpb:-1);
+  $('diag').innerHTML=diagram(cur);
+  const chip=S.seq.length&&eb>=0?chordIndexAt(eb,S.bpb,S.bpc,S.seq.length):-1;
+  [...$('seq').children].forEach((el,k)=>el.classList.toggle('cur',running&&!S.shuffle&&k===chip));
+}
+function draw(){
+  if(!running)return;
+  const t=audio().currentTime;
+  let last=null,lastBeat=null;
+  while(queue.length&&queue[0].t<=t){last=queue.shift();if(last.s===0)lastBeat=last;}
+  if(lastBeat)render(lastBeat.b);
+  if(last&&beatHook)beatHook(last.b,last.s);
+  requestAnimationFrame(draw);
+}
+
+/* ── chord diagram ─────────────────────────────────────────────── */
+function diagram(name){
+  const sh=SHAPES[name];
+  if(!sh)return '<p class="hint">No shape stored for '+name+' — look it up and it still works as a changing drill.</p>';
+  const f=sh.split('').map(c=>c==='x'?-1:+c);
+  const played=f.filter(n=>n>0);
+  const min=played.length?Math.min(...played):1;
+  const base=min>3?min:1, frets=4, W=150,H=170,x0=25,y0=34,dx=20,dy=30;
+  let s='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'">';
+  s+='<text x="'+(x0+2.5*dx)+'" y="14" fill="#e8eaed" font-size="15" font-weight="600" text-anchor="middle">'+name+'</text>';
+  for(let i=0;i<6;i++)s+='<line x1="'+(x0+i*dx)+'" y1="'+y0+'" x2="'+(x0+i*dx)+'" y2="'+(y0+frets*dy)+'" stroke="#4a545e"/>';
+  for(let j=0;j<=frets;j++)s+='<line x1="'+x0+'" y1="'+(y0+j*dy)+'" x2="'+(x0+5*dx)+'" y2="'+(y0+j*dy)+'" stroke="#4a545e" stroke-width="'+(j===0&&base===1?4:1)+'"/>';
+  if(base>1)s+='<text x="'+(x0-10)+'" y="'+(y0+dy*0.7)+'" fill="#8b949e" font-size="12" text-anchor="middle">'+base+'</text>';
+  f.forEach((n,i)=>{
+    const x=x0+i*dx;
+    if(n<0)s+='<text x="'+x+'" y="'+(y0-6)+'" fill="#8b949e" font-size="13" text-anchor="middle">×</text>';
+    else if(n===0)s+='<circle cx="'+x+'" cy="'+(y0-11)+'" r="4.5" fill="none" stroke="#8b949e"/>';
+    else s+='<circle cx="'+x+'" cy="'+(y0+(n-base+.5)*dy)+'" r="7" fill="#f0a830"/>';
+  });
+  return s+'</svg>';
+}
+
+/* ── sequence editing ──────────────────────────────────────────── */
+function drawSeq(){
+  replan();                       // the sequence changed: future slots are re-dealt
+  $('seq').innerHTML=S.seq.map((c,i)=>
+    '<span class="chip">'+c+'<x data-i="'+i+'">✕</x></span>').join('')
+    ||'<span class="hint">Empty — add some chords below.</span>';
+  $('seq').querySelectorAll('x').forEach(el=>el.onclick=()=>{
+    S.seq.splice(+el.dataset.i,1);save();drawSeq();render(0);
+  });
+}
+$('pick').innerHTML=Object.keys(SHAPES).map(c=>'<button>'+c+'</button>').join('');
+$('pick').onclick=e=>{
+  if(e.target.tagName!=='BUTTON')return;
+  S.seq.push(e.target.textContent);save();drawSeq();render(0);
+};
+$('presets').innerHTML=Object.keys(PRESETS).map((p,i)=>
+  '<button class="pick" data-p="'+i+'" style="background:none;border:0;color:#4ec9a0;cursor:pointer;padding:0 4px;font:inherit;text-decoration:underline">'+p+'</button>').join(' ');
+$('presets').onclick=e=>{
+  const k=e.target.dataset.p;if(k===undefined)return;
+  S.seq=PRESETS[Object.keys(PRESETS)[+k]].slice();save();drawSeq();render(0);
+};
+
+/* ── controls ──────────────────────────────────────────────────── */
+function bindNum(id,key,after){
+  const el=$(id);el.value=S[key];
+  el.oninput=()=>{
+    const v=+el.value;
+    if(v>=+el.min&&v<=+el.max){S[key]=v;save();after&&after();render(0);}
+  };
+}
+bindNum('bpb','bpb');
+bindNum('bpc','bpc');
+function setBpm(v){
+  if(!(v>=30&&v<=260))return;        // half-typed input: leave the field alone
+  S.bpm=Math.round(v);save();
+  document.querySelectorAll('.bpm').forEach(e=>{if(+e.value!==S.bpm)e.value=S.bpm;});
+}
+document.querySelectorAll('.bpm').forEach(e=>e.oninput=()=>setBpm(+e.value));
+setBpm(S.bpm);
+$('sub').value=S.sub;
+$('sub').onchange=()=>{S.sub=+$('sub').value;save();};
+$('countin').checked=S.count;
+$('countin').onchange=()=>{S.count=$('countin').checked;save();};
+// tap tempo: average the gaps you actually tapped, forget taps older than 2.5 s
+let taps=[];
+function tapTempo(now){
+  taps=taps.filter(x=>now-x<2500);taps.push(now);
+  if(taps.length<2)return null;
+  const gaps=taps.slice(1).map((x,i)=>x-taps[i]);
+  const bpm=Math.round(60000/(gaps.reduce((a,b)=>a+b,0)/gaps.length));
+  setBpm(bpm);
+  return bpm;
+}
+$('tap').onclick=()=>tapTempo(performance.now());
+$('shuffle').checked=S.shuffle;
+$('shuffle').onchange=()=>{S.shuffle=$('shuffle').checked;save();replan();render(0);};
+$('mute').checked=S.mute;
+$('mute').onchange=()=>{S.mute=$('mute').checked;save();};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  if(b.dataset.tab!=='scales')droneOff();
+  if(b.dataset.tab!=='tuner')micStop();        // the microphone never stays on behind your back
+  if(b.dataset.tab==='routine')drawProgress();
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.tab));
+});
+
+/* ── tuner ─────────────────────────────────────────────────────── */
+// semitone offsets from A4 for each open string, low → high
+const TUNINGS={
+ 'Standard (E A D G B e)':[-29,-24,-19,-14,-10,-5],
+ 'Drop D (D A D G B e)':[-31,-24,-19,-14,-10,-5],
+ 'Half step down (Eb Ab Db Gb Bb eb)':[-30,-25,-20,-15,-11,-6],
+ 'Open G (D G D G B d)':[-31,-26,-19,-14,-10,-7]
+};
+const nameOf=semisFromA4=>{
+  const midi=69+semisFromA4;
+  return NOTES[((midi%12)+12)%12]+(Math.floor(midi/12)-1);
+};
+const freqOf=s=>(+$('a4').value)*Math.pow(2,s/12);
+$('tuning').innerHTML=Object.keys(TUNINGS).map(t=>'<option value="'+t+'">'+t+'</option>').join('');
+let loopTimer=null,loopIdx=-1;
+function drawStrings(){
+  const t=TUNINGS[$('tuning').value];
+  $('strs').innerHTML=t.map((s,i)=>
+    '<button data-i="'+i+'" class="'+(i===loopIdx?'on':'')+'">'+nameOf(s)+
+    '<small>'+freqOf(s).toFixed(2)+' Hz</small></button>').join('');
+}
+$('strs').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const i=+b.dataset.i,s=TUNINGS[$('tuning').value][i];
+  clearInterval(loopTimer);loopTimer=null;
+  if(loopIdx===i){loopIdx=-1;drawStrings();return;}   // same string again = stop
+  const c=audio();if(c.state==='suspended')c.resume();
+  pluck(freqOf(s));
+  if($('loop').checked){loopIdx=i;loopTimer=setInterval(()=>pluck(freqOf(s)),2500);}
+  else loopIdx=-1;
+  drawStrings();
+};
+$('tuning').onchange=()=>{clearInterval(loopTimer);loopIdx=-1;drawStrings();};
+$('a4').oninput=drawStrings;
+$('loop').onchange=()=>{if(!$('loop').checked){clearInterval(loopTimer);loopIdx=-1;drawStrings();}};
+
+/* ── theory ────────────────────────────────────────────────────── */
+const SCALE={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10],
+  'major pentatonic':[0,2,4,7,9],'minor pentatonic':[0,3,5,7,10],blues:[0,3,5,6,7,10],
+  dorian:[0,2,3,5,7,9,10],mixolydian:[0,2,4,5,7,9,10],'harmonic minor':[0,2,3,5,7,8,11]};
+const QUAL ={major:['','m','m','','','m','dim'],minor:['m','dim','','m','m','','']};
+const ROMAN={major:['I','ii','iii','IV','V','vi','vii°'],minor:['i','ii°','III','iv','v','VI','VII']};
+$('key').innerHTML=NOTES.map(n=>'<option'+(n==='G'?' selected':'')+'>'+n+'</option>').join('');
+function diatonic(){
+  const root=NOTES.indexOf($('key').value),m=$('mode').value,sc=SCALE[m];
+  return sc.map((iv,d)=>{
+    const r=NOTES[(root+iv)%12],q=QUAL[m][d];
+    const third=q==='' ? 4 : 3, fifth=q==='dim'?6:7;
+    return {deg:ROMAN[m][d],name:r+q,
+      notes:[r,NOTES[(root+iv+third)%12],NOTES[(root+iv+fifth)%12]].join(' ')};
+  });
+}
+function drawTheory(){
+  drawCircle();drawFormulas();
+  $('diatonic').innerHTML=diatonic().map(c=>
+    '<tr><td class="deg">'+c.deg+'</td><td>'+c.name+'</td><td style="color:#8b949e">'+c.notes+
+    '</td><td><button class="pick" data-c="'+c.name+'" style="background:none;border:1px solid #262c33;color:#e8eaed;border-radius:6px;padding:3px 8px;cursor:pointer;font:inherit">add</button></td></tr>'
+  ).join('');
+}
+$('diatonic').onclick=e=>{
+  const c=e.target.dataset.c;if(!c)return;
+  S.seq.push(c);save();drawSeq();render(0);
+};
+$('sendall').onclick=()=>{S.seq=diatonic().map(c=>c.name);save();drawSeq();render(0);};
+$('key').onchange=$('mode').onchange=drawTheory;
+$('ivals').innerHTML=[['0','unison / root'],['1','minor 2nd'],['2','major 2nd'],['3','minor 3rd — the minor chord'],
+ ['4','major 3rd — the major chord'],['5','perfect 4th'],['6','tritone'],['7','perfect 5th — power chord'],
+ ['8','minor 6th'],['9','major 6th'],['10','minor 7th — dominant 7 colour'],['11','major 7th'],['12','octave']]
+ .map(r=>'<tr><td class="deg" style="width:60px">'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+
+
+/* ── ear training ──────────────────────────────────────────────── */
+const IVNAME=['unison','minor 2nd','major 2nd','minor 3rd','major 3rd','perfect 4th',
+  'tritone','perfect 5th','minor 6th','major 6th','minor 7th','major 7th','octave'];
+const IVSETS={easy:[3,4,5,7,12],common:[2,3,4,5,7,9,12],all:[1,2,3,4,5,6,7,8,9,10,11,12]};
+const QUALS=[['major',[0,4,7]],['minor',[0,3,7]],['diminished',[0,3,6]],['augmented',[0,4,8]],
+  ['sus4',[0,5,7]],['dominant 7th',[0,4,7,10]],['major 7th',[0,4,7,11]],['minor 7th',[0,3,7,10]]];
+// An arpeggio is a scale with the passing notes taken out, so the boxes, the
+// fingering and the drone all work on it unchanged.
+QUALS.forEach(q=>{SCALE['arpeggio — '+q[0]]=q[1];});
+const TRIADS={'':[0,4,7],m:[0,3,7],dim:[0,3,6]};
+// Degrees of the major scale, so a progression can be heard in any key.
+const PROGS=[['I–V–vi–IV',[0,4,5,3]],['I–IV–V',[0,3,4]],['vi–IV–I–V',[5,3,0,4]],
+  ['I–vi–IV–V',[0,5,3,4]],['ii–V–I',[1,4,0]],['I–IV–I–V',[0,3,0,4]]];
+const MAJQUAL=['','m','m','','','m','dim'];
+// the triad on a degree of the major scale, as semitones from the key root
+function degreeChord(deg){
+  return TRIADS[MAJQUAL[deg]].map(i=>i+SCALE.major[deg]);
+}
+let q=null,right=0,asked=0,run=0,locked=false;
+const pick1=a=>a[Math.random()*a.length|0];
+
+function earPool(){
+  const d=$('drill').value;
+  if(d==='iv')return IVSETS[$('ivset').value].map(n=>[IVNAME[n],n]);
+  if(d==='pr')return PROGS.slice(0,+$('prset').value);
+  return QUALS.slice(0,+$('chset').value);
+}
+function earPlay(){
+  if(!q)return;
+  const c=audio();if(c.state==='suspended')c.resume();
+  if(q.kind==='iv'){
+    const a=freqOf(q.root),b=freqOf(q.root+(q.down?-q.val:q.val));
+    if(q.harm){pluck(a);pluck(b,.02);}
+    else{pluck(a);pluck(b,.75);}
+  }else if(q.kind==='ch'){
+    q.val.forEach((iv,i)=>pluck(freqOf(q.root+iv),i*.05));
+  }else{
+    q.val.forEach((deg,i)=>degreeChord(deg)
+      .forEach((iv,j)=>pluck(freqOf(q.root+iv),i*1.15+j*.05)));
+  }
+}
+function earNext(){
+  const pool=earPool(),[label,val]=pick1(pool);
+  if($('drill').value==='iv'){
+    const d=$('dir').value;
+    q={kind:'iv',label:label,val:val,root:-20+(Math.random()*8|0),
+       down:d==='down'||(d==='both'&&Math.random()<.5),harm:d==='harm'};
+  }else if($('drill').value==='ch'){
+    q={kind:'ch',label:label,val:val,root:-21+(Math.random()*9|0)};
+  }else{
+    q={kind:'pr',label:label,val:val,root:-21+(Math.random()*9|0)};
+  }
+  locked=false;
+  $('earstate').textContent={iv:'What interval?',ch:'What chord?',
+    pr:'What progression?'}[$('drill').value];
+  $('earfb').textContent='';
+  $('earplay').textContent='Play again';
+  drawAnswers();
+  earPlay();
+}
+function drawAnswers(){
+  $('answers').innerHTML=earPool().map(p=>
+    '<button data-a="'+p[0]+'">'+p[0]+'</button>').join('');
+}
+function scoreText(){
+  $('score').textContent=right+' / '+asked;
+  $('streak').textContent=run>2?' · '+run+' in a row':'';
+}
+$('answers').onclick=e=>{
+  const a=e.target.dataset.a;
+  if(!a||!q||locked)return;
+  asked++;
+  logAnswer('ear: '+{iv:'intervals',ch:'chords',pr:'progressions'}[$('drill').value],a===q.label);
+  if(a===q.label){
+    right++;run++;scoreText();
+    $('earfb').innerHTML='<span style="color:var(--acc2)">✓ '+q.label+'</span>';
+    locked=true;setTimeout(earNext,800);
+  }else{
+    run=0;scoreText();
+    $('earfb').innerHTML='<span style="color:#ff6b6b">✗ '+a+'</span> — it was <b>'+q.label+'</b>';
+    locked=true;
+    $('earplay').textContent='Next';
+  }
+};
+$('earplay').onclick=()=>{ (!q||locked)?earNext():earPlay(); };
+$('earreplay').onclick=earPlay;
+$('drill').onchange=()=>{
+  const d=$('drill').value;
+  $('ivopts').style.display=$('dirbox').style.display=d==='iv'?'':'none';
+  $('chopts').style.display=d==='ch'?'':'none';
+  $('propts').style.display=d==='pr'?'':'none';
+  q=null;right=asked=run=0;scoreText();drawAnswers();
+  $('earstate').textContent='Press play to hear the first one.';
+  $('earfb').textContent='';$('earplay').textContent='Play';
+};
+$('ivset').onchange=$('chset').onchange=$('prset').onchange=()=>{q=null;drawAnswers();$('earplay').textContent='Play';};
+
+
+/* ── fretboard drills ──────────────────────────────────────────── */
+const STD=[-29,-24,-19,-14,-10,-5];                 // open strings, low E → high e
+const NATS=['C','D','E','F','G','A','B'];
+const noteAt=(str,fret)=>NOTES[(((69+STD[str]+fret)%12)+12)%12];
+const FB={max:12,nat:true};
+let fq=null,fRight=0,fAsked=0,fRun=0,fLock=false;
+
+function fbCells(){
+  const out=[];
+  for(let st=0;st<6;st++)for(let f=0;f<=FB.max;f++){
+    const n=noteAt(st,f);
+    if(FB.nat&&n.length>1)continue;
+    out.push({st:st,f:f,n:n});
+  }
+  return out;
+}
+function drawBoard(marks,maxFret){
+  const F=maxFret||FB.max,W=40,H=24,x0=42,y0=20,w=x0+F*W+14,h=y0+5*H+26;
+  const fx=f=>f===0?x0-14:x0+(f-.5)*W;
+  let g='<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="max-width:'+w+'px">';
+  [3,5,7,9,15].forEach(f=>{if(f<=F)g+='<circle cx="'+fx(f)+'" cy="'+(y0+2.5*H)+'" r="6" fill="#20262c"/>';});
+  if(F>=12){g+='<circle cx="'+fx(12)+'" cy="'+(y0+1.5*H)+'" r="6" fill="#20262c"/>';
+            g+='<circle cx="'+fx(12)+'" cy="'+(y0+3.5*H)+'" r="6" fill="#20262c"/>';}
+  for(let f=0;f<=F;f++){const x=x0+f*W;
+    g+='<line x1="'+x+'" y1="'+y0+'" x2="'+x+'" y2="'+(y0+5*H)+'" stroke="'+(f?'#4a545e':'#8b949e')+'" stroke-width="'+(f?1:4)+'"/>';}
+  for(let i=0;i<6;i++){const y=y0+i*H,st=5-i;
+    g+='<line x1="'+x0+'" y1="'+y+'" x2="'+(x0+F*W)+'" y2="'+y+'" stroke="#4a545e" stroke-width="'+(1+ (5-st)*.35)+'"/>';
+    g+='<text x="'+(x0-26)+'" y="'+(y+4)+'" fill="#8b949e" font-size="12" text-anchor="middle">'+noteAt(st,0)+'</text>';}
+  [0,3,5,7,9,12,15].forEach(f=>{if(f<=F)
+    g+='<text x="'+fx(f)+'" y="'+(y0+5*H+16)+'" fill="#8b949e" font-size="11" text-anchor="middle">'+f+'</text>';});
+  for(let i=0;i<6;i++)for(let f=0;f<=F;f++){
+    const st=5-i,x=f===0?x0-28:x0+(f-1)*W,cw=f===0?28:W;
+    g+='<rect x="'+x+'" y="'+(y0+i*H-H/2)+'" width="'+cw+'" height="'+H+'" fill="transparent" '+
+       'style="cursor:pointer" data-st="'+st+'" data-f="'+f+'"></rect>';}
+  (marks||[]).forEach(m=>{
+    const cx=fx(m.f),cy=y0+(5-m.st)*H,col=m.colour||'#f0a830';
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="'+col+'"/>';
+    if(m.label)g+='<text x="'+cx+'" y="'+(cy+3.5)+'" font-size="9.5" text-anchor="middle" '+
+      'fill="'+(col==='#f0a830'?'#15181b':'#e8eaed')+'">'+m.label+'</text>';
+  });
+  return g+'</svg>';
+}
+function fbScore(){
+  $('fbscore').textContent=fRight+' / '+fAsked;
+  $('fbstreak').textContent=fRun>2?' · '+fRun+' in a row':'';
+}
+function fbHear(){
+  if(!fq||!$('fbhear').checked)return;
+  const c=audio();if(c.state==='suspended')c.resume();
+  pluck(freqOf(STD[fq.st]+fq.f));
+}
+function fbNext(){
+  const cells=fbCells();
+  fq=cells[Math.random()*cells.length|0];
+  fLock=false;$('fbfb').textContent='';$('fbgo').textContent='Skip';
+  if($('fbmode').value==='name'){
+    $('fbprompt').textContent='Which note is this?';
+    $('board').innerHTML=drawBoard([fq]);
+    $('fbanswers').innerHTML=(FB.nat?NATS:NOTES).map(n=>'<button data-n="'+n+'">'+n+'</button>').join('');
+  }else{
+    $('fbprompt').innerHTML='Find <b style="color:var(--acc)">'+fq.n+
+      '</b> on the '+noteAt(fq.st,0)+' string';
+    $('board').innerHTML=drawBoard([]);
+    $('fbanswers').innerHTML='';
+  }
+  fbHear();
+}
+function fbJudge(ok,mark,said){
+  fAsked++;logAnswer('fretboard',ok);
+  if(ok){fRight++;fRun++;$('fbfb').innerHTML='<span style="color:var(--acc2)">✓ '+fq.n+'</span>';}
+  else{fRun=0;$('fbfb').innerHTML='<span style="color:#ff6b6b">✗ '+said+'</span> — it was <b>'+fq.n+'</b>';}
+  fbScore();fLock=true;
+  $('board').innerHTML=drawBoard([{st:mark.st,f:mark.f,colour:ok?'#4ec9a0':'#ff6b6b'}]);
+  if(ok)setTimeout(fbNext,800); else $('fbgo').textContent='Next';
+}
+$('fbanswers').onclick=e=>{
+  const n=e.target.dataset.n;
+  if(!n||!fq||fLock||$('fbmode').value!=='name')return;
+  fbJudge(n===fq.n,fq,n);
+};
+$('board').onclick=e=>{
+  const d=e.target.dataset;
+  if(d.st===undefined||!fq||fLock||$('fbmode').value!=='find')return;
+  const st=+d.st,f=+d.f;
+  if(st!==fq.st)return;                      // wrong string: ignore, no penalty
+  fbJudge(noteAt(st,f)===fq.n,{st:st,f:f},noteAt(st,f));
+};
+$('fbgo').onclick=fbNext;
+function fbReset(){
+  fq=null;fRight=fAsked=fRun=0;fLock=false;fbScore();
+  $('fbprompt').textContent='Press start for the first one.';
+  $('fbfb').textContent='';$('fbanswers').innerHTML='';$('fbgo').textContent='Start';
+  $('board').innerHTML=drawBoard([]);
+}
+$('fbmode').onchange=fbReset;
+$('fbmax').onchange=()=>{FB.max=+$('fbmax').value;fbReset();};
+$('fbnat').onchange=()=>{FB.nat=$('fbnat').checked;fbReset();};
+
+
+/* ── scales + drone ────────────────────────────────────────────── */
+$('scroot').innerHTML=NOTES.map(n=>'<option'+(n==='A'?' selected':'')+'>'+n+'</option>').join('');
+$('sctype').innerHTML=Object.keys(SCALE).map(k=>
+  '<option'+(k==='minor pentatonic'?' selected':'')+'>'+k+'</option>').join('');
+
+const scaleNotes=()=>{const r=NOTES.indexOf($('scroot').value);
+  return SCALE[$('sctype').value].map(iv=>NOTES[(r+iv)%12]);};
+// root pitch kept inside A3–G#4 so the drone sits under the guitar, not on top of it
+const rootSemis=()=>((NOTES.indexOf($('scroot').value)-9)%12+12)%12-12;
+const SCFRETS=15;
+// The five CAGED shapes rise from a 6th-string root by the pentatonic intervals —
+// major-3rd scales use the major set, the rest the minor set. That is the whole system.
+const BOXNAME=['E','D','C','A','G'];
+const boxOffsets=t=>SCALE[t].indexOf(4)>=0?[0,2,4,7,9]:[0,3,5,7,10];
+function rootFret(){
+  const r=$('scroot').value;
+  for(let f=0;f<12;f++)if(noteAt(0,f)===r)return f;
+  return 0;
+}
+function boxes(){
+  const t=$('sctype').value,rf=rootFret(),span=SCALE[t].length<=5?3:4;
+  return boxOffsets(t).map((o,i)=>{
+    let st=rf+o;
+    if(st+span>SCFRETS)st-=12;                 // same shape, an octave down
+    return {n:i+1,name:BOXNAME[i],start:st,span:span};
+  });
+}
+// One finger per fret, index at the box's first fret — or at fret 1 in open position,
+// where the open strings take no finger at all. The pinky covers the fifth fret of a
+// wide box rather than inventing a fifth finger.
+function fingerFor(fret,start){
+  if(fret===0)return null;
+  return Math.min(fret-Math.max(start,1)+1,4);
+}
+function scaleMarks(boxIdx){
+  const ns=scaleNotes(),set=new Set(ns),b=boxIdx>=0?boxes()[boxIdx]:null;
+  const fing=b&&$('scfing').checked,out=[];
+  for(let st=0;st<6;st++)for(let f=0;f<=SCFRETS;f++){
+    const n=noteAt(st,f);
+    if(!set.has(n))continue;
+    const inBox=!b||(f>=b.start&&f<=b.start+b.span);
+    const fg=inBox&&fing?fingerFor(f,b.start):null;
+    out.push({st:st,f:f,label:inBox?(fing?(fg===null?'o':''+fg):n):'',
+      colour:inBox?(n===ns[0]?'#f0a830':'#39434d'):'#1d2228'});
+  }
+  return out;
+}
+function drawScale(){
+  const ns=scaleNotes(),bs=boxes(),keep=$('scbox').value;
+  $('scbox').innerHTML='<option value="-1">whole neck</option>'+bs.map((b,i)=>
+    '<option value="'+i+'">'+b.n+' · '+b.name+' shape · frets '+b.start+'–'+(b.start+b.span)+
+    '</option>').join('');
+  $('scbox').value=(keep!==''&&+keep<bs.length)?keep:'-1';
+  const bi=+$('scbox').value,b=bi>=0?bs[bi]:null;
+  $('scnotes').innerHTML=ns.map((n,i)=>
+    '<span style="color:'+(i?'var(--txt)':'var(--acc)')+';margin:0 6px">'+n+'</span>').join('');
+  $('scsteps').textContent='semitones from the root: '+SCALE[$('sctype').value].join(' · ')+
+    (b?'   ·   '+b.name+' shape, frets '+b.start+'–'+(b.start+b.span)+
+      ($('scfing').checked?'   ·   index at fret '+Math.max(b.start,1)+', o = open':''):'');
+  $('scboard').innerHTML=drawBoard(scaleMarks(bi),SCFRETS);
+}
+$('scbox').onchange=$('scfing').onchange=drawScale;
+function playScale(){
+  const c=audio();if(c.state==='suspended')c.resume();
+  const s0=rootSemis(),ivs=SCALE[$('sctype').value].concat([12]);
+  ivs.forEach((iv,i)=>pluck(freqOf(s0+iv),i*.42));
+}
+let droneNodes=null;
+function droneOff(){
+  if(!droneNodes)return;
+  const c=audio(),t=c.currentTime,d=droneNodes;droneNodes=null;
+  d.g.gain.cancelScheduledValues(t);
+  d.g.gain.setValueAtTime(Math.max(d.g.gain.value,.0001),t);
+  d.g.gain.exponentialRampToValueAtTime(.0001,t+.4);
+  d.os.forEach(o=>o.stop(t+.5));
+  $('dronebtn').textContent='Drone on';
+}
+function droneOn(){
+  const was=!!droneNodes;
+  droneOff();
+  const c=audio();if(c.state==='suspended')c.resume();
+  const t=c.currentTime,g=c.createGain(),f=c.createBiquadFilter();
+  f.type='lowpass';f.frequency.value=1100;
+  g.gain.setValueAtTime(.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(+$('dronevol').value/100,.001),t+(was?.1:.8));
+  f.connect(g).connect(c.destination);
+  const s0=rootSemis();
+  const os=[[s0,'sawtooth',.22,-6],[s0,'triangle',.25,6],[s0-12,'sine',.3,0],[s0+7,'sine',.14,0]]
+    .map(function(v){
+      const o=c.createOscillator(),og=c.createGain();
+      o.type=v[1];o.frequency.value=freqOf(v[0]);o.detune.value=v[3];
+      og.gain.value=v[2];o.connect(og).connect(f);o.start(t);return o;
+    });
+  droneNodes={g:g,os:os};
+  $('dronebtn').textContent='Drone off';
+}
+$('dronebtn').onclick=()=>droneNodes?droneOff():droneOn();
+$('scplay').onclick=playScale;
+$('dronevol').oninput=()=>{if(droneNodes)
+  droneNodes.g.gain.setTargetAtTime(Math.max(+$('dronevol').value/100,.001),audio().currentTime,.05);};
+$('scroot').onchange=$('sctype').onchange=()=>{drawScale();if(droneNodes)droneOn();};
+
+
+/* ── technique: four-finger dexterity drills ───────────────────── */
+const PERMS=(function(){
+  const out=[],go=(cur,rest)=>rest.length
+    ? rest.forEach((x,i)=>go(cur.concat(x),rest.filter((_,j)=>j!==i)))
+    : out.push(cur);
+  go([],[1,2,3,4]);return out;
+})();
+const TPATHS={updown:[0,1,2,3,4,5,4,3,2,1],up:[0,1,2,3,4,5],skip:[0,2,1,3,2,4,3,5]};
+$('tord').innerHTML='<option value="all">cycle all 24</option>'+
+  PERMS.map(p=>'<option value="'+p.join('-')+'">'+p.join('-')+'</option>').join('');
+$('tord').value='1-2-3-4';
+
+// Every note is a pure function of the click number, so the metronome stays the
+// only clock and nothing can drift out of step with it.
+function techAt(i){
+  const strs=TPATHS[$('tpath').value],n=4*strs.length;
+  const pass=Math.floor(i/n),k=i%n;
+  const ord=$('tord').value==='all'?PERMS[pass%PERMS.length]:$('tord').value.split('-').map(Number);
+  const start=Math.min(9,Math.max(1,+$('tfret').value||1));
+  const base=((start-1+($('twalk').checked?pass%5:0))%9)+1;
+  return {st:strs[Math.floor(k/4)],f:base+ord[k%4]-1,finger:ord[k%4],base:base,pass:pass,order:ord};
+}
+function techShow(n,ready){
+  $('tbig').textContent=ready?'get ready':'finger '+n.finger;
+  $('tsub').textContent='string '+(6-n.st)+' ('+noteAt(n.st,0)+')   ·   fret '+n.f+
+    '   ·   order '+n.order.join('-')+'   ·   pass '+(n.pass+1);
+  const marks=[];
+  for(let k=0;k<4;k++){
+    const f=n.base+n.order[k]-1,cur=f===n.f;
+    marks.push({st:n.st,f:f,label:''+n.order[k],colour:cur?'#f0a830':'#39434d'});
+  }
+  $('tboard').innerHTML=drawBoard(marks,12);
+}
+function techTick(b,sub){
+  if(!$('tech').classList.contains('on'))return;
+  const i=(b-countBeats())*S.sub+sub;
+  if(i<0)return techShow(techAt(0),true);
+  techShow(techAt(i));
+}
+['tord','tpath','tfret','twalk'].forEach(id=>
+  $(id).onchange=$(id).oninput=()=>techShow(techAt(0)));
+
+
+/* ── rhythm: strumming patterns on an eighth-note grid ─────────── */
+// Eight cells to the bar: D down, U up, - the hand still moves but misses the strings.
+const PATTERNS={
+  'all down — quarters':'D-D-D-D-',
+  'straight eighths':'DUDUDUDU',
+  'classic folk — D DU UDU':'D-DU-UDU',
+  'campfire — D DU D DU':'D-DUD-DU',
+  'pop — D DU UD':'D-DU-UD-',
+  'off-beat upstrokes':'-U-U-U-U',
+  'ballad — D D DU':'D---D-DU'
+};
+const COUNTS=['1','&','2','&','3','&','4','&'];
+$('rpat').innerHTML=Object.keys(PATTERNS).map(k=>'<option>'+k+'</option>').join('');
+const rPattern=()=>PATTERNS[$('rpat').value];
+// which eighth is sounding, whatever subdivision the click is set to
+const eighthAt=(beat,sub,subs)=>((beat%4)+4)%4*2+Math.floor(sub*2/subs);
+function drawRhythm(cell){
+  const pat=rPattern();
+  $('rgrid').innerHTML=pat.split('').map((c,i)=>
+    '<div><b class="'+(c==='-'?'rest':'')+(i===cell?' on':'')+'">'+
+    (c==='D'?'↓':c==='U'?'↑':'·')+'</b><s>'+COUNTS[i]+'</s></div>').join('');
+}
+function rhyTick(b,sub){
+  if(!$('rhythm').classList.contains('on'))return;
+  const eb=b-countBeats();
+  if(eb<0){drawRhythm(-1);$('rchordname').textContent='…';return;}
+  drawRhythm(eighthAt(eb,sub,S.sub));
+  $('rchordname').textContent=$('rchord').checked
+    ? (chordAt(slotAt(eb,S.bpb,S.bpc))||'—') : '—';
+}
+$('rpat').onchange=()=>{
+  S.sub=2;S.bpb=4;save();
+  $('sub').value='2';$('bpb').value='4';
+  drawRhythm(-1);paintDots(running?-1:-1);
+};
+$('rchord').onchange=()=>{if(!running)$('rchordname').textContent='—';};
+
+
+/* ── circle of fifths + chord formulas ─────────────────────────── */
+// The flat side of the circle is written with flats, the way the keys are actually named.
+const FLATNAME={1:'D♭',3:'E♭',5:'F',8:'A♭',10:'B♭'};
+// only the major at the bottom of the circle goes by both names; its relative
+// minor is a different note and gets its own
+const circleName=(i,n)=>i<=5?NOTES[n]:(i===6&&n===6?'F♯/G♭':(FLATNAME[n]||NOTES[n]));
+const DEGNAME={0:'1',1:'♭9',2:'9',3:'♭3',4:'3',5:'11',6:'♭5',7:'5',8:'♯5',9:'13',10:'♭7',11:'7'};
+function drawCircle(){
+  const cx=150,cy=150,R=116,r=74,sel=NOTES.indexOf($('key').value),mode=$('mode').value;
+  let g='<svg viewBox="0 0 300 300" width="100%" style="max-width:330px">';
+  g+='<circle cx="150" cy="150" r="140" fill="none" stroke="#262c33"/>';
+  g+='<circle cx="150" cy="150" r="96" fill="none" stroke="#262c33"/>';
+  for(let i=0;i<12;i++){
+    const root=(i*7)%12,min=(root+9)%12,a=(i*30-90)*Math.PI/180;
+    const pts=[[R,root,circleName(i,root),mode==='major'&&sel===root,'major'],
+               [r,min,circleName(i,min)+'m',mode==='minor'&&sel===min,'minor']];
+    pts.forEach(function(v){
+      const x=cx+v[0]*Math.cos(a),y=cy+v[0]*Math.sin(a),on=v[3];
+      g+='<circle cx="'+x+'" cy="'+y+'" r="19" style="cursor:pointer" '+
+         'fill="'+(on?'#f0a830':'#1d2228')+'" stroke="'+(on?'#f0a830':'#39434d')+'" '+
+         'data-n="'+NOTES[v[1]]+'" data-m="'+v[4]+'"/>';
+      g+='<text x="'+x+'" y="'+(y+4.5)+'" font-size="13" text-anchor="middle" pointer-events="none" '+
+         'fill="'+(on?'#15181b':'#e8eaed')+'">'+v[2]+'</text>';
+    });
+  }
+  $('circle').innerHTML=g+'</svg>';
+}
+$('circle').onclick=e=>{
+  const d=e.target.dataset;
+  if(!d||!d.n)return;
+  $('key').value=d.n;$('mode').value=d.m;
+  drawTheory();
+};
+function drawFormulas(){
+  const root=NOTES.indexOf($('key').value);
+  $('formulas').innerHTML=QUALS.map(q=>
+    '<tr><td>'+q[0]+'</td><td class="deg">'+q[1].map(i=>DEGNAME[i]).join(' · ')+
+    '</td><td style="color:#8b949e">'+q[1].map(i=>NOTES[(root+i)%12]).join(' ')+'</td></tr>').join('');
+}
+
+
+/* ── reading: notes on the staff ───────────────────────────────── */
+const LETTERS=['C','D','E','F','G','A','B'];
+// Steps up the staff from the bottom line, which is E4 in the treble clef.
+const staffStep=(letter,oct)=>(oct-4)*7+LETTERS.indexOf(letter)-2;
+// Guitar music is written an octave above where it sounds, so the open low E
+// lands on the bottom line instead of three ledger lines below it.
+function writtenAt(st,f){
+  const midi=69+STD[st]+f+12;
+  const n=NOTES[((midi%12)+12)%12];
+  return {st:st,f:f,midi:midi,name:n,oct:Math.floor(midi/12)-1,
+          step:staffStep(n[0],Math.floor(midi/12)-1),sharp:n.length>1};
+}
+function drawStaff(note){
+  const W=330,H=200,x=190,y0=130,gap=10,yOf=st=>y0-st*(gap/2);
+  let g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="max-width:'+W+'px">';
+  for(let k=0;k<5;k++)g+='<line x1="24" y1="'+(y0-k*gap)+'" x2="'+(W-14)+'" y2="'+(y0-k*gap)+
+    '" stroke="#5a646e"/>';
+  g+='<text x="46" y="'+(y0+10)+'" font-size="86" text-anchor="middle" fill="#e8eaed">\uD834\uDD1E</text>';
+  if(note){
+    for(let k=-2;k>=note.step;k-=2)
+      g+='<line x1="'+(x-15)+'" y1="'+yOf(k)+'" x2="'+(x+15)+'" y2="'+yOf(k)+'" stroke="#5a646e"/>';
+    for(let k=10;k<=note.step;k+=2)
+      g+='<line x1="'+(x-15)+'" y1="'+yOf(k)+'" x2="'+(x+15)+'" y2="'+yOf(k)+'" stroke="#5a646e"/>';
+    const y=yOf(note.step);
+    if(note.sharp)g+='<text x="'+(x-24)+'" y="'+(y+6)+'" font-size="22" text-anchor="middle" fill="#f0a830">♯</text>';
+    g+='<ellipse cx="'+x+'" cy="'+y+'" rx="7.5" ry="5.5" fill="#f0a830"/>';
+    g+=note.step<4
+      ? '<line x1="'+(x+7)+'" y1="'+y+'" x2="'+(x+7)+'" y2="'+(y-34)+'" stroke="#f0a830" stroke-width="2"/>'
+      : '<line x1="'+(x-7)+'" y1="'+y+'" x2="'+(x-7)+'" y2="'+(y+34)+'" stroke="#f0a830" stroke-width="2"/>';
+  }
+  $('staff').innerHTML=g+'</svg>';
+}
+let rq=null,rdRight=0,rdAsked=0,rdRun=0,rdLock=false;
+function rdCells(){
+  const max=+$('rdrange').value,out=[];
+  for(let st=0;st<6;st++)for(let f=0;f<=max;f++){
+    const w=writtenAt(st,f);
+    if(w.sharp&&!$('rdsharp').checked)continue;
+    out.push(w);
+  }
+  return out;
+}
+function rdScore(){
+  $('rdscore').textContent=rdRight+' / '+rdAsked;
+  $('rdstreak').textContent=rdRun>2?' · '+rdRun+' in a row':'';
+}
+function rdHear(){
+  if(!rq||!$('rdhear').checked)return;
+  const c=audio();if(c.state==='suspended')c.resume();
+  pluck(freqOf(STD[rq.st]+rq.f));
+}
+function rdNext(){
+  const cells=rdCells();
+  rq=cells[Math.random()*cells.length|0];
+  rdLock=false;$('rdfb').textContent='';$('rdgo').textContent='Skip';
+  drawStaff(rq);
+  const find=$('rdmode').value==='find';
+  $('rdboard').innerHTML=find?drawBoard([],+$('rdrange').value):'';
+  $('rdanswers').innerHTML=find?'':(($('rdsharp').checked?NOTES:NATS)
+    .map(n=>'<button data-n="'+n+'">'+n+'</button>').join(''));
+  rdHear();
+}
+function rdJudge(ok,said){
+  rdAsked++;logAnswer('reading',ok);
+  const where='('+rq.name+rq.oct+', string '+(6-rq.st)+' fret '+rq.f+')';
+  if(ok){rdRight++;rdRun++;$('rdfb').innerHTML='<span style="color:var(--acc2)">✓ '+rq.name+' '+where+'</span>';}
+  else{rdRun=0;$('rdfb').innerHTML='<span style="color:#ff6b6b">✗ '+said+'</span> — it was <b>'+
+    rq.name+'</b> '+where;}
+  rdScore();rdLock=true;
+  if(ok)setTimeout(rdNext,900); else $('rdgo').textContent='Next';
+}
+$('rdanswers').onclick=e=>{
+  const n=e.target.dataset.n;
+  if(!n||!rq||rdLock)return;
+  rdJudge(n===rq.name,n);
+};
+$('rdboard').onclick=e=>{
+  const d=e.target.dataset;
+  if(d.st===undefined||!rq||rdLock)return;
+  const w=writtenAt(+d.st,+d.f);          // any position at that pitch is right
+  $('rdboard').innerHTML=drawBoard([{st:+d.st,f:+d.f,colour:w.midi===rq.midi?'#4ec9a0':'#ff6b6b'}],
+    +$('rdrange').value);
+  rdJudge(w.midi===rq.midi,w.name+w.oct);
+};
+$('rdgo').onclick=rdNext;
+function rdReset(){
+  rq=null;rdRight=rdAsked=rdRun=0;rdLock=false;rdScore();
+  drawStaff(null);$('rdfb').textContent='';$('rdanswers').innerHTML='';
+  $('rdboard').innerHTML='';$('rdgo').textContent='Start';
+}
+['rdmode','rdrange','rdsharp'].forEach(id=>$(id).onchange=rdReset);
+
+
+/* ── one-minute changes ────────────────────────────────────────── */
+['cmA','cmB'].forEach(id=>$(id).innerHTML=Object.keys(SHAPES).map(c=>'<option>'+c+'</option>').join(''));
+$('cmA').value='Em';$('cmB').value='C';
+const cmPair=()=>$('cmA').value+' → '+$('cmB').value;
+let cmTimer=null,cmEnds=0;
+function cmShowBest(){
+  const r=(S.cpm||{})[cmPair()];
+  $('cmbest').textContent=r?'best '+r.best+'   ·   last '+r.last+' on '+r.date
+    :'no score yet for this pair';
+}
+function cmTick(){
+  const left=Math.max(0,Math.ceil((cmEnds-Date.now())/1000));
+  $('cmclock').textContent=left;
+  if(left>0)return;
+  clearInterval(cmTimer);cmTimer=null;
+  if(!S.mute)click(audio().currentTime+.05,true);
+  $('cmgo').textContent='Start 60 s';
+  $('cmentry').style.display='';
+  $('cmcount').focus();
+}
+$('cmgo').onclick=()=>{
+  if(cmTimer){clearInterval(cmTimer);cmTimer=null;$('cmgo').textContent='Start 60 s';
+    $('cmclock').textContent='60';return;}
+  const c=audio();if(c.state==='suspended')c.resume();
+  if(!S.mute)click(c.currentTime+.05,true);
+  $('cmentry').style.display='none';
+  cmEnds=Date.now()+60000;$('cmgo').textContent='Stop';
+  cmTick();cmTimer=setInterval(cmTick,200);
+};
+function cmSave(n){
+  if(!(n>=0&&n<=400))return null;
+  const all=S.cpm||(S.cpm={}),k=cmPair(),r=all[k]||(all[k]={best:0,last:0,date:''});
+  r.last=n;r.date=today();r.best=Math.max(r.best,n);
+  const st=S.stats||(S.stats={}),d=st['changes a minute']||(st['changes a minute']={});
+  d[today()]={r:Math.max(n,(d[today()]||{}).r||0),a:0};
+  save();cmShowBest();
+  return r;
+}
+$('cmsave').onclick=()=>{
+  if(cmSave(+$('cmcount').value)){$('cmentry').style.display='none';$('cmcount').value='';}
+};
+$('cmA').onchange=$('cmB').onchange=cmShowBest;
+
+
+/* ── routine: a plan, a clock, and a record ────────────────────── */
+const TABNAME={};
+document.querySelectorAll('nav button').forEach(b=>{
+  if(b.dataset.tab!=='routine')TABNAME[b.dataset.tab]=b.textContent.replace(/\s+/g,' ').trim();
+});
+const STARTER=[['tuner',2],['tech',4],['practice',6],['rhythm',3],['ear',3],['read',2]];
+$('routtab').innerHTML=Object.keys(TABNAME).map(t=>'<option value="'+t+'">'+TABNAME[t]+'</option>').join('');
+if(!S.routine||!S.routine.length)S.routine=STARTER.map(x=>({tab:x[0],min:x[1]}));
+let routStep=-1,routEnds=0,routTimer=null;
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));
+  return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');};
+const routTotal=()=>S.routine.reduce((a,b)=>a+b.min,0);
+function drawRoutine(){
+  $('routlist').innerHTML=S.routine.map((st,i)=>
+    '<div class="step'+(i===routStep?' now':'')+'"><span>'+(i+1)+'. '+TABNAME[st.tab]+
+    '</span><span style="flex:0">'+st.min+' min</span><x data-i="'+i+'">✕</x></div>').join('')
+    +'<div style="color:var(--dim);font-size:13px;margin-top:8px">'+routTotal()+' minutes in all</div>';
+  $('routlist').querySelectorAll('x').forEach(el=>el.onclick=()=>{
+    if(routTimer)return;                       // no editing the plan mid-session
+    S.routine.splice(+el.dataset.i,1);save();drawRoutine();
+  });
+}
+function routShow(){
+  const st=S.routine[routStep];
+  if(!st)return;
+  $('routnow').textContent='now: '+TABNAME[st.tab];
+  $('routclock').textContent=mmss(routEnds-Date.now());
+  const nx=S.routine[routStep+1];
+  $('routnext').textContent=nx?'next: '+TABNAME[nx.tab]+' for '+nx.min+' min':'last step';
+  $('routbar').innerHTML='<b>'+TABNAME[st.tab]+'</b> · '+mmss(routEnds-Date.now())+' left';
+}
+function routEnter(i){
+  routStep=i;
+  if(i>=S.routine.length)return routStop(true);
+  routEnds=Date.now()+S.routine[i].min*60000;
+  const b=document.querySelector('nav button[data-tab="'+S.routine[i].tab+'"]');
+  if(b)b.click();
+  if(!S.mute)click(audio().currentTime+.05,true);
+  drawRoutine();routShow();
+}
+function routTick(){
+  if(Date.now()>=routEnds)return routEnter(routStep+1);
+  routShow();
+}
+function routStart(){
+  if(!S.routine.length)return;
+  const c=audio();if(c.state==='suspended')c.resume();
+  $('routbar').style.display='block';
+  $('routgo').textContent='Stop routine';
+  routTimer=setInterval(routTick,250);
+  routEnter(0);
+}
+function routStop(done){
+  clearInterval(routTimer);routTimer=null;routStep=-1;
+  $('routbar').style.display='none';
+  $('routgo').textContent='Start routine';
+  $('routnow').textContent=done?'Routine finished — well done.':'No routine running.';
+  $('routclock').textContent='—';$('routnext').textContent='';
+  drawRoutine();
+}
+$('routgo').onclick=()=>routTimer?routStop(false):routStart();
+$('routskip').onclick=()=>{if(routTimer)routEnter(routStep+1);};
+$('routadd').onclick=()=>{
+  const m=+$('routmin').value;
+  if(!(m>=1&&m<=60))return;
+  S.routine.push({tab:$('routtab').value,min:m});save();drawRoutine();
+};
+$('routdef').onclick=()=>{S.routine=STARTER.map(x=>({tab:x[0],min:x[1]}));save();drawRoutine();};
+$('routbar').onclick=()=>document.querySelector('nav button[data-tab="routine"]').click();
+
+/* ── progress ── */
+function lastDays(n){
+  const out=[],d=new Date();
+  for(let i=n-1;i>=0;i--){const x=new Date(d);x.setDate(d.getDate()-i);
+    out.push(x.toISOString().slice(0,10));}
+  return out;
+}
+function spark(vals){                           // vals: numbers or null for a day not practised
+  const W=150,H=26,n=vals.length,max=Math.max(1,...vals.filter(v=>v!==null));
+  let g='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'">',prev=null;
+  vals.forEach((v,i)=>{
+    if(v===null){prev=null;return;}
+    const x=n<2?0:i*(W-6)/(n-1)+3,y=H-3-(v/max)*(H-8);
+    if(prev)g+='<line x1="'+prev[0]+'" y1="'+prev[1]+'" x2="'+x+'" y2="'+y+'" stroke="#f0a830"/>';
+    g+='<circle cx="'+x+'" cy="'+y+'" r="2" fill="#f0a830"/>';
+    prev=[x,y];
+  });
+  return g+'</svg>';
+}
+function drawProgress(){
+  const st=S.stats||{},days=lastDays(14),names=Object.keys(st);
+  if(!names.length){$('progress').innerHTML='<p class="hint">Nothing logged yet. Answer a few '+
+    'questions in any drill and they will show up here.</p>';return;}
+  $('progress').innerHTML='<table><thead><tr><th>Drill</th><th>Today</th><th>Last 7 days</th>'+
+    '<th>Two weeks</th></tr></thead><tbody>'+names.map(name=>{
+    const rows=st[name],count=rows[days[13]]&&rows[days[13]].a===0;
+    const vals=days.map(d=>{const e=rows[d];
+      return !e?null:(e.a?Math.round(100*e.r/e.a):e.r);});
+    const week=days.slice(7).map(d=>rows[d]).filter(Boolean);
+    const wr=week.reduce((a,e)=>a+e.r,0),wa=week.reduce((a,e)=>a+e.a,0);
+    const t=rows[days[13]];
+    return '<tr><td>'+name+'</td><td>'+
+      (t?(t.a?t.r+'/'+t.a:t.r):'—')+'</td><td>'+
+      (wa?Math.round(100*wr/wa)+'%':(week.length?Math.max.apply(null,week.map(e=>e.r)):'—'))+
+      '</td><td>'+spark(vals)+'</td></tr>';
+  }).join('')+'</tbody></table>';
+}
+
+
+/* ── microphone tuner ──────────────────────────────────────────── */
+// Autocorrelation: slide the signal over itself and find the lag where it best
+// matches, which is one period. Robust on a plucked string, where counting
+// zero crossings is not, because the harmonics cross zero too.
+// ponytail: O(n²) over a 2048-sample window — fine at 30 fps; an FFT would be
+// the move only if it ever shows up in a profile.
+function detectPitch(buf,rate){
+  const N0=buf.length;
+  let rms=0;
+  for(let i=0;i<N0;i++)rms+=buf[i]*buf[i];
+  if(Math.sqrt(rms/N0)<0.01)return -1;                 // nothing worth measuring
+  let r1=0,r2=N0-1;
+  for(let i=0;i<N0/2;i++)if(Math.abs(buf[i])<0.2){r1=i;break;}
+  for(let i=1;i<N0/2;i++)if(Math.abs(buf[N0-i])<0.2){r2=N0-i;break;}
+  const b=buf.slice(r1,r2),N=b.length;
+  if(N<2)return -1;
+  const c=new Float32Array(N);
+  for(let i=0;i<N;i++){let sum=0;for(let j=0;j<N-i;j++)sum+=b[j]*b[j+i];c[i]=sum;}
+  let d=0;while(d<N-1&&c[d]>c[d+1])d++;                // walk past the peak at lag 0
+  let best=-1,pos=-1;
+  for(let i=d;i<N;i++)if(c[i]>best){best=c[i];pos=i;}
+  if(pos<1||pos>=N-1)return -1;
+  // parabolic fit across the peak, so the reading is finer than one sample
+  const x1=c[pos-1],x2=c[pos],x3=c[pos+1],a=(x1+x3-2*x2)/2,bb=(x3-x1)/2;
+  const T=a?pos-bb/(2*a):pos;
+  const f=rate/T;
+  return f>60&&f<1400?f:-1;                            // outside a guitar: not a note
+}
+function noteFromFreq(f){
+  const midi=69+12*Math.log2(f/(+$('a4').value)),r=Math.round(midi);
+  return {name:NOTES[((r%12)+12)%12],oct:Math.floor(r/12)-1,cents:Math.round((midi-r)*100),midi:r};
+}
+// which peg to turn: the open string of the current tuning nearest to what you played
+function nearestString(f){
+  const t=TUNINGS[$('tuning').value];
+  let bi=0,bd=1e9;
+  t.forEach((sm,i)=>{const d=Math.abs(12*Math.log2(f/freqOf(sm)));if(d<bd){bd=d;bi=i;}});
+  return {i:bi,semis:bd};
+}
+let micStream=null,micRaf=null,micBuf=null,micAnalyser=null;
+function micStop(){
+  if(micRaf)cancelAnimationFrame(micRaf);micRaf=null;
+  if(micStream)micStream.getTracks().forEach(t=>t.stop());
+  micStream=null;micAnalyser=null;
+  $('micbox').style.display='none';
+  $('micgo').textContent='Use the microphone';
+}
+function micFrame(){
+  micRaf=requestAnimationFrame(micFrame);
+  if(!micAnalyser)return;
+  micAnalyser.getFloatTimeDomainData(micBuf);
+  const f=detectPitch(micBuf,audio().sampleRate);
+  if(f<0){$('miccents').textContent='…';return;}
+  const n=noteFromFreq(f),near=nearestString(f),ok=Math.abs(n.cents)<5;
+  $('micnote').textContent=n.name+n.oct;
+  $('micnote').style.color=ok?'var(--acc2)':'var(--txt)';
+  $('miccents').textContent=f.toFixed(1)+' Hz   ·   '+(n.cents>0?'+':'')+n.cents+
+    ' cents   ·   nearest string '+(6-near.i)+' ('+nameOf(TUNINGS[$('tuning').value][near.i])+')';
+  $('micneedle').style.left='calc('+(50+Math.max(-50,Math.min(50,n.cents)))+'% - 2.5px)';
+  $('micneedle').style.background=ok?'#4ec9a0':'#f0a830';
+}
+$('micgo').onclick=function(){
+  if(micStream)return micStop();
+  $('micmsg').textContent='asking for the microphone…';
+  const c=audio();if(c.state==='suspended')c.resume();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    $('micmsg').textContent='This browser will not give a page the microphone here. '+
+      'Open the file over http://localhost, or tune by ear below.';return;}
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,autoGainControl:false,
+    noiseSuppression:false}}).then(function(stream){
+    micStream=stream;
+    micAnalyser=c.createAnalyser();micAnalyser.fftSize=2048;
+    micBuf=new Float32Array(micAnalyser.fftSize);
+    c.createMediaStreamSource(stream).connect(micAnalyser);   // not to the speakers: no feedback
+    $('micmsg').textContent='';
+    $('micbox').style.display='';
+    $('micgo').textContent='Stop the microphone';
+    micFrame();
+  }).catch(function(e){
+    $('micmsg').textContent=e.name==='NotAllowedError'
+      ? 'The browser refused the microphone. Opening this file straight from disk often blocks it: '+
+        'serve the folder over http://localhost and it will work. Tune by ear below meanwhile.'
+      : 'No microphone ('+e.name+'). Tune by ear below instead.';
+  });
+};
+
+/* ── boot ──────────────────────────────────────────────────────── */
+drawSeq();drawStrings();drawTheory();drawAnswers();fbReset();drawScale();techShow(techAt(0));drawRhythm(-1);rdReset();cmShowBest();drawRoutine();drawProgress();render(0);
+beatHook=(b,sub)=>{techTick(b,sub);rhyTick(b,sub);};
+window.addEventListener('keydown',e=>{
+  if(e.code==='Space'&&e.target===document.body){e.preventDefault();running?stop():start();}
+});
+
+/* ── self-check: open with #test ───────────────────────────────── */
+if(location.hash==='#test'){
+  const eq=(a,b,m)=>{if(a!==b)throw new Error(m+': got '+a+', want '+b);};
+  eq(chordIndexAt(0,4,1,4),0,'beat0');
+  eq(chordIndexAt(3,4,1,4),0,'beat3 same chord');
+  eq(chordIndexAt(4,4,1,4),1,'beat4 advances');
+  eq(chordIndexAt(7,4,2,4),0,'2 bars/chord holds 8 beats');
+  eq(chordIndexAt(8,4,2,4),1,'2 bars/chord advances at 8');
+  eq(chordIndexAt(16,4,1,4),0,'wraps at list end');
+  eq(chordIndexAt(0,4,1,0),0,'empty list safe');
+  eq(slotAt(0,4,1),0,'slot 0');
+  eq(slotAt(4,4,1),1,'slot advances on the bar');
+  eq(slotAt(7,4,2),0,'slot holds for 2 bars');
+  (function(){                                  // the mid-bar reshuffle bug
+    const keep=S.shuffle;S.shuffle=true;replan();
+    const first=[0,1,2,3].map(chordAt);
+    chordAt(9);                                 // force the next block to be dealt
+    eq(JSON.stringify([0,1,2,3].map(chordAt)),JSON.stringify(first),'dealt slots never change');
+    eq(new Set(first).size,S.seq.length,'a block uses each chord once');
+    S.shuffle=keep;replan();
+  })();
+  eq(beatsLeftAt(0,4,1),4,'left at bar start');
+  eq(beatsLeftAt(3,4,1),1,'left on last beat');
+  eq(beatsLeftAt(5,4,2),3,'left with 2 bars/chord');
+  (function(){                                  // one tempo behind two sets of controls
+    const keep=S.bpm;
+    setBpm(96);
+    eq([$('bpm').value,$('bpmr').value,$('scbpm').value,$('scbpmr').value].join(','),
+       '96,96,96,96','both tabs show the same tempo');
+    setBpm(9);eq(S.bpm,96,'junk tempo ignored');
+    setBpm(999);eq(S.bpm,96,'tempo above the slider ignored');
+    setBpm(keep);
+  })();
+  (function(){
+    paintDots(1);
+    const strips=[...document.querySelectorAll('.dots')];
+    eq(strips.length>1,true,'more than one beat strip');
+    eq(strips.every(d=>d.children.length===S.bpb),true,'every strip has a dot per beat');
+    eq(strips.every(d=>[...d.children].findIndex(c=>c.className.includes('hit'))===1),
+       true,'every strip lights the same beat');
+    paintDots(-1);
+  })();
+  (function(){                                  // count-in holds the chord clock back
+    const k=S.count;
+    S.count=false;eq(countBeats(),0,'no count-in by default');
+    S.count=true;eq(countBeats(),S.bpb,'count-in is one bar');
+    S.count=k;
+  })();
+  (function(){                                  // the microphone tuner
+    const rate=44100;
+    const tone=(hz,n)=>{const b=new Float32Array(n||2048);
+      for(let i=0;i<b.length;i++)b[i]=0.6*Math.sin(2*Math.PI*hz*i/rate)
+        +0.25*Math.sin(4*Math.PI*hz*i/rate)+0.12*Math.sin(6*Math.PI*hz*i/rate);
+      return b;};
+    const near=(got,want,tol,m)=>{if(!(Math.abs(got-want)<tol))
+      throw new Error(m+': got '+got.toFixed(2)+', want about '+want);};
+    near(detectPitch(tone(110),rate),110,1,'A2 off the A string');
+    near(detectPitch(tone(196),rate),196,1.5,'open G');
+    near(detectPitch(tone(329.63),rate),329.63,2.5,'open high e');
+    near(detectPitch(tone(82.41),rate),82.41,1,'open low E');
+    eq(detectPitch(new Float32Array(2048),rate),-1,'silence is not a note');
+    const noise=new Float32Array(2048);
+    for(let i=0;i<2048;i++)noise[i]=0.0005*Math.sin(i);
+    eq(detectPitch(noise,rate),-1,'nor is a room with nobody playing');
+    const a4=$('a4').value;$('a4').value='440';
+    eq(noteFromFreq(440).name+noteFromFreq(440).oct,'A4','440 is A4');
+    eq(noteFromFreq(440).cents,0,'dead in tune');
+    eq(noteFromFreq(82.41).name+noteFromFreq(82.41).oct,'E2','the low string');
+    eq(Math.abs(noteFromFreq(440*Math.pow(2,25/1200)).cents-25)<=1,true,'a quarter sharp reads sharp');
+    eq(noteFromFreq(440*Math.pow(2,-25/1200)).cents<=-24,true,'and flat reads flat');
+    const t=$('tuning').value;$('tuning').value='Standard (E A D G B e)';
+    eq(nearestString(82.4).i,0,'82 Hz is the low E string');
+    eq(nearestString(246).i,4,'246 Hz is the B string');
+    eq(nearestString(335).i,5,'a sharp high e is still the high e');
+    $('tuning').value=t;$('a4').value=a4;
+  })();
+  (function(){                                  // the routine and the progress table
+    eq(Object.keys(TABNAME).indexOf('routine'),-1,'the routine is not a step in itself');
+    eq(Object.keys(TABNAME).length,document.querySelectorAll('nav button').length-1,
+       'every other tab can be a step');
+    eq(STARTER.reduce((a,b)=>a+b[1],0),20,'the starter plan is twenty minutes');
+    eq(mmss(0),'0:00','a finished step');
+    eq(mmss(59000),'0:59','under a minute');
+    eq(mmss(61000),'1:01','over a minute');
+    eq(mmss(-5000),'0:00','never counts past zero');
+    eq(lastDays(14).length,14,'two weeks of days');
+    eq(lastDays(14)[13],today(),'ending today');
+    eq(spark([null,null]).indexOf('<line'),-1,'no line through days you skipped');
+    eq((spark([1,2,3]).match(/<circle/g)||[]).length,3,'a dot a day');
+    eq((spark([1,null,3]).match(/<line/g)||[]).length,0,'a gap breaks the line');
+    eq((spark([1,2,null,4,5]).match(/<line/g)||[]).length,2,'and the pieces still join up');
+  })();
+  (function(){                                  // progress log and one-minute changes
+    const keepStats=S.stats,keepCpm=S.cpm;
+    S.stats={};
+    logAnswer('probe',true);logAnswer('probe',false);logAnswer('probe',true);
+    eq(S.stats.probe[today()].a,3,'three answers logged');
+    eq(S.stats.probe[today()].r,2,'two of them right');
+    S.cpm={};
+    $('cmA').value='Em';$('cmB').value='C';
+    eq(cmPair(),'Em → C','the pair names itself');
+    eq(cmSave(24).best,24,'first score is the best score');
+    eq(cmSave(19).best,24,'a worse run does not lower it');
+    eq(cmSave(19).last,19,'but it is still the last one');
+    eq(cmSave(31).best,31,'a better run raises it');
+    eq(cmSave(-5),null,'a nonsense count is refused');
+    eq(cmSave(900),null,'and so is an impossible one');
+    eq(S.stats['changes a minute'][today()].r,31,'the best of the day reaches the log');
+    $('cmB').value='G';
+    eq(cmPair(),'Em → G','another pair');
+    eq((S.cpm['Em → G']||{}).best,undefined,'scores are kept per pair');
+    $('cmB').value='C';
+    S.stats=keepStats;S.cpm=keepCpm;save();
+  })();
+  (function(){                                  // arpeggios and progressions
+    eq(SCALE['arpeggio — major'].join(','),'0,4,7','a major arpeggio is the chord');
+    eq(SCALE['arpeggio — minor 7th'].join(','),'0,3,7,10','and so is a minor 7th');
+    eq(SCALE.major.join(','),'0,2,4,5,7,9,11','the scales themselves are untouched');
+    eq(Object.keys(SCALE).filter(k=>k.indexOf('arpeggio')===0).length,QUALS.length,
+       'an arpeggio for every chord type');
+    eq(degreeChord(0).join(','),'0,4,7','I is a major triad on the root');
+    eq(degreeChord(4).join(','),'7,11,14','V is a major triad on the fifth');
+    eq(degreeChord(5).join(','),'9,12,16','vi is a minor triad on the sixth');
+    eq(degreeChord(6).join(','),'11,14,17','vii is diminished');
+    eq(PROGS.length,6,'six progressions');
+    eq(PROGS.every(p=>p[1].every(d=>d>=0&&d<7)),true,'every degree is in the key');
+    (function(){
+      const k=$('drill').value;
+      $('drill').value='pr';$('prset').value='4';
+      eq(earPool().length,4,'the short list');
+      $('prset').value='6';eq(earPool().length,6,'the whole list');
+      $('drill').value=k;
+    })();
+  })();
+  (function(){                                  // reading the staff
+    const m=$('rdmode').value,r=$('rdrange').value,sh=$('rdsharp').checked;
+    eq(staffStep('E',4),0,'bottom line is E4');
+    eq(staffStep('F',4),1,'first space is F4');
+    eq(staffStep('G',4),2,'second line is G4');
+    eq(staffStep('B',4),4,'middle line is B4');
+    eq(staffStep('F',5),8,'top line is F5');
+    eq(staffStep('C',5),5,'third space is C5');
+    eq(staffStep('D',4),-1,'D4 hangs below the staff');
+    eq(writtenAt(0,0).name+writtenAt(0,0).oct,'E3','open low E is written E3');
+    eq(writtenAt(0,0).step,-7,'three ledger lines below the staff');
+    eq(writtenAt(4,1).name+writtenAt(4,1).oct,'C5','middle C is the B string, first fret');
+    eq(writtenAt(4,1).step,5,'written in the third space');
+    eq(writtenAt(5,0).name+writtenAt(5,0).oct,'E5','open high e is written E5');
+    eq(writtenAt(5,0).step,7,'in the top space');
+    eq(writtenAt(1,0).name+writtenAt(1,0).oct,'A3','open A string is written A3');
+    eq(writtenAt(1,0).step,-4,'two ledger lines below');
+    eq(writtenAt(0,1).sharp,false,'first fret of the low E is F, no sharp');
+    eq(writtenAt(0,2).name,'F#','the second fret is');
+    eq(writtenAt(5,12).step,14,'high e at the twelfth needs three ledger lines above');
+    $('rdrange').value='4';$('rdsharp').checked=false;
+    eq(rdCells().every(c=>!c.sharp),true,'naturals only unless sharps are asked for');
+    eq(rdCells().every(c=>c.f<=4),true,'open position stays under the fifth fret');
+    $('rdsharp').checked=true;
+    eq(rdCells().some(c=>c.sharp),true,'sharps appear when asked for');
+    eq(rdCells().length,30,'six strings, five frets');
+    $('rdmode').value=m;$('rdrange').value=r;$('rdsharp').checked=sh;rdReset();
+  })();
+  (function(){                                  // circle of fifths and chord formulas
+    const k=$('key').value,m=$('mode').value;
+    eq(circleName(0,0),'C','the circle starts at C');
+    eq(circleName(1,7),'G','a fifth up is G');
+    eq(circleName(6,6),'F♯/G♭','the far side goes by both names');
+    eq(circleName(6,3),'E♭','its relative minor is E flat, not F sharp');
+    eq(circleName(10,10),'B♭','the flat side is written with flats');
+    eq(circleName(11,5),'F','and ends back at F');
+    $('key').value='C';$('mode').value='major';drawTheory();
+    eq(($('circle').innerHTML.match(/data-n=/g)||[]).length,24,'twelve majors and twelve minors');
+    eq(($('circle').innerHTML.match(/fill="#f0a830"/g)||[]).length,1,'one key lit at a time');
+    eq(diatonic()[5].name,'Am','C major holds A minor');
+    eq($('formulas').children.length,QUALS.length,'a row for every chord type');
+    eq($('formulas').children[0].textContent,'major1 · 3 · 5C E G','major is 1-3-5');
+    eq($('formulas').children[1].textContent,'minor1 · ♭3 · 5C D# G','minor flattens the third');
+    $('key').value=k;$('mode').value=m;drawTheory();
+  })();
+  (function(){                                  // strumming grid
+    const k=$('rpat').value;
+    eq(rPattern().length,8,'a pattern is eight eighths');
+    eq(Object.values(PATTERNS).every(v=>v.length===8&&/^[DU-]+$/.test(v)),true,
+       'every pattern is eight cells of D, U or a miss');
+    eq(eighthAt(0,0,2),0,'bar start is the 1');
+    eq(eighthAt(0,1,2),1,'the & of 1');
+    eq(eighthAt(3,1,2),7,'the & of 4');
+    eq(eighthAt(4,0,2),0,'the next bar starts over');
+    eq(eighthAt(1,0,1),2,'quarter clicks land on the numbers');
+    eq(eighthAt(1,2,4),3,'sixteenth clicks still map onto eighths');
+    $('rpat').value='classic folk — D DU UDU';
+    drawRhythm(2);
+    eq($('rgrid').querySelectorAll('b.on').length,1,'one cell lit at a time');
+    eq(($('rgrid').innerHTML.match(/↓/g)||[]).length,3,'the folk pattern has three downs');
+    eq(($('rgrid').innerHTML.match(/↑/g)||[]).length,3,'and three ups');
+    $('rpat').value=k;drawRhythm(-1);
+  })();
+  (function(){                                  // dexterity drills
+    const o=$('tord').value,pa=$('tpath').value,fr=$('tfret').value,w=$('twalk').checked;
+    eq(PERMS.length,24,'every order of four fingers');
+    eq(new Set(PERMS.map(p=>p.join())).size,24,'and no duplicates');
+    $('tord').value='1-2-3-4';$('tpath').value='up';$('tfret').value='5';$('twalk').checked=false;
+    eq(techAt(0).st+'/'+techAt(0).f,'0/5','first note: low E, index on fret 5');
+    eq(techAt(3).st+'/'+techAt(3).f,'0/8','fourth note: pinky on fret 8');
+    eq(techAt(4).st+'/'+techAt(4).f,'1/5','fifth note moves to the A string');
+    eq(techAt(23).st+'/'+techAt(23).f,'5/8','last note of the pass: high e, pinky');
+    eq(techAt(24).st+'/'+techAt(24).f,'0/5','the pass starts over');
+    $('tord').value='1-3-2-4';
+    eq([0,1,2,3].map(i=>techAt(i).f).join(','),'5,7,6,8','the order sets the frets');
+    $('tord').value='1-2-3-4';$('twalk').checked=true;
+    eq(techAt(24).f,6,'walking moves a fret each pass');
+    eq(techAt(24*4).f,9,'four passes up');
+    eq(techAt(24*5).f,5,'then back to the start fret');
+    $('tord').value='all';$('twalk').checked=false;
+    eq(techAt(0).order.join('-'),'1-2-3-4','cycling starts at 1-2-3-4');
+    eq(techAt(24).order.join('-'),PERMS[1].join('-'),'next pass, next order');
+    $('tpath').value='updown';
+    eq(TPATHS.updown.length,10,'up and back covers ten string changes');
+    $('tord').value=o;$('tpath').value=pa;$('tfret').value=fr;$('twalk').checked=w;
+  })();
+  (function(){                                  // tap tempo
+    const k=S.bpm;taps=[];
+    eq(tapTempo(0),null,'one tap says nothing');
+    eq(tapTempo(500),120,'two taps half a second apart = 120');
+    eq(tapTempo(1000),120,'a third tap holds it');
+    eq(tapTempo(9000),null,'a tap after a long gap starts over');
+    taps=[];setBpm(k);
+  })();
+  eq(nameOf(-29),'E2','low E name');
+  eq(nameOf(0),'A4','A4 name');
+  eq(nameOf(-5),'E4','high e name');
+  eq(diatonic()[0].name,'G','G major I');
+  eq(diatonic()[5].name,'Em','G major vi');
+  eq(IVNAME[7],'perfect 5th','interval naming');
+  eq(IVSETS.all.length,12,'all intervals');
+  eq(QUALS.length,8,'chord qualities');
+  eq(earPool().length,5,'easy pool');
+  eq(noteAt(0,0),'E','open low E');
+  eq(noteAt(0,5),'A','5th fret low E');
+  eq(noteAt(1,2),'B','A string 2nd fret');
+  eq(noteAt(3,0),'G','open G');
+  eq(noteAt(5,12),'E','high e 12th');
+  eq(fbCells().length,48,'natural cells to fret 12');
+  (function(){
+    const r=$('scroot').value,t=$('sctype').value;
+    $('scroot').value='C';$('sctype').value='major';
+    eq(scaleNotes().join(' '),'C D E F G A B','C major');
+    eq(rootSemis(),-9,'C sits below A4');
+    $('scroot').value='A';$('sctype').value='minor pentatonic';
+    eq(scaleNotes().join(' '),'A C D E G','A minor pentatonic');
+    eq(rootSemis(),-12,'A root an octave below A4');
+    eq(scaleMarks(-1).filter(m=>m.f===0).length,5,'five open strings are in A minor pentatonic');
+    eq(rootFret(),5,'A on the low E string');
+    eq(boxes().map(b=>b.start).join(','),'5,8,10,12,3','A minor pentatonic boxes');
+    eq(boxes()[0].name,'E','box 1 is the E shape');
+    eq(scaleMarks(0).filter(m=>m.label).length,12,'two notes a string in a pentatonic box');
+    eq(scaleMarks(0).filter(m=>m.label&&(m.f<5||m.f>8)).length,0,'box 1 stays inside frets 5–8');
+    eq([0,1,2,3,4,5].map(st=>scaleMarks(0).filter(m=>m.label&&m.st===st)
+       .map(m=>m.f).sort(function(a,b){return a-b}).join('')).join(' '),
+       '58 57 57 57 58 58','box 1 is the textbook A minor pentatonic shape');
+    eq(fingerFor(5,5),1,'index on the first fret of the box');
+    eq(fingerFor(8,5),4,'pinky three frets up');
+    eq(fingerFor(7,5),3,'ring finger two frets up');
+    eq(fingerFor(9,5),4,'pinky stretches for a wide box');
+    eq(fingerFor(0,5),null,'open string takes no finger');
+    eq(fingerFor(0,0),null,'open string in open position');
+    eq(fingerFor(1,0),1,'open position puts the index on fret 1');
+    eq(fingerFor(4,0),4,'open position pinky on fret 4');
+    $('scfing').checked=true;
+    eq([0,1,2,3,4,5].map(st=>scaleMarks(0).filter(m=>m.st===st&&m.label)
+       .map(m=>m.label).join('')).join(' '),'14 13 13 13 14 14','box 1 fingering');
+    $('scfing').checked=false;
+    $('scroot').value='C';$('sctype').value='major';
+    eq(rootFret(),8,'C on the low E string');
+    eq(boxes().map(b=>b.name+b.start).join(','),'E8,D10,C0,A3,G5','C major CAGED boxes');
+    $('scroot').value=r;$('sctype').value=t;drawScale();
+  })();
+  document.title='GuitarHub — tests pass';
+  $('now').textContent='✓ tests pass';
+}
+</script>
+</body>
+</html>

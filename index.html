@@ -176,6 +176,12 @@
       <label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
         <input type="checkbox" id="mute"> mute click
       </label>
+      <select id="tone" aria-label="Guitar sound" style="width:auto">
+        <option value="clean">clean</option>
+        <option value="driven">driven</option>
+        <option value="acoustic">acoustic</option>
+      </select>
+      <button class="btn ghost" id="tonetry">Hear it</button>
     </div>
   </div>
 
@@ -972,15 +978,84 @@ function click(t,accent,sub){
   g.gain.exponentialRampToValueAtTime(.0001,t+.06);
   o.connect(g).connect(c.destination);o.start(t);o.stop(t+.09);
 }
+// A plucked string, not a bell. Karplus–Strong: fill a delay line one period long
+// with noise — that burst is the pick — then feed it round the loop, averaging each
+// pair of samples as it goes. The averaging is a lowpass, so the high harmonics die
+// first and the low ones ring on, which is the whole reason a real string sounds
+// different a second after it is struck. An oscillator and an envelope cannot do that,
+// which is why the old one sounded like a harp.
+const TONES={
+ clean:   {damp:.9955,bright:.85,secs:2.2,drive:0},
+ driven:  {damp:.9975,bright:.72,secs:2.8,drive:14},
+ acoustic:{damp:.9910,bright:1,  secs:2.0,drive:0}
+};
+// The loop is a delay line of N+1 samples, a read that lands between two of them,
+// and a filter that averages each pair; measured end to end that comes to a period
+// of N + 1.5 - frac samples. Solving for the pitch you asked for is the difference
+// between a string that is in tune anywhere on the neck and one that is 13 cents
+// sharp by the twelfth fret — and this app has a tuner that would catch it.
+function ksParts(freq,rate){
+  const P=Math.max(3,rate/freq);
+  let N=Math.floor(P-.5),frac=N+1.5-P;
+  if(frac>=1){N++;frac-=1;}
+  if(frac<0){N--;frac+=1;}
+  return {N:N,frac:frac};
+}
+function ksRender(freq,secs,rate,damp,bright){
+  const {N,frac}=ksParts(freq,rate);
+  const line=new Float32Array(N+1);
+  let lp=0;
+  for(let i=0;i<=N;i++){                       // a duller burst is a softer pick
+    lp=bright*(Math.random()*2-1)+(1-bright)*lp;
+    line[i]=lp;
+  }
+  const len=Math.max(1,Math.ceil(secs*rate)),out=new Float32Array(len),tail=Math.floor(len*.08);
+  let idx=0,last=0;
+  for(let i=0;i<len;i++){
+    const cur=line[idx],nxt=line[(idx+1)%(N+1)];
+    const v=cur+frac*(nxt-cur);                // read between two samples
+    out[i]=v;
+    line[idx]=damp*.5*(v+last);                // and feed that back, not the raw pair
+    last=v;
+    idx=(idx+1)%(N+1);
+  }
+  for(let i=len-tail;i<len;i++)out[i]*=(len-i)/tail;   // no click where the buffer ends
+  return out;
+}
+// soft clipping: what a valve does to a signal, and the reason an electric sustains
+const curves={};
+function driveCurve(k){
+  if(curves[k])return curves[k];
+  const n=1024,c=new Float32Array(n);
+  for(let i=0;i<n;i++){const x=i*2/(n-1)-1;c[i]=Math.tanh(k*x)/Math.tanh(k);}
+  return curves[k]=c;
+}
+// A six-string strum is six strings to render, about 12 ms of arithmetic, and the
+// scheduler only has 25 ms between ticks. A chord repeats the same notes all bar,
+// so keep the rendered strings; the randomised pick means two hits of one note
+// sound identical, which no listener has ever noticed in a backing part.
+const plucks=new Map();
+function pluckBuf(freq,T,key){
+  const c=audio(),k=key+'|'+freq.toFixed(1);
+  let buf=plucks.get(k);
+  if(buf)return buf;
+  if(plucks.size>48)plucks.clear();            // a chord is six notes; 48 is eight chords
+  buf=c.createBuffer(1,Math.ceil(T.secs*c.sampleRate),c.sampleRate);
+  buf.getChannelData(0).set(ksRender(freq,T.secs,c.sampleRate,T.damp,T.bright));
+  plucks.set(k,buf);
+  return buf;
+}
 function pluck(freq,delay,level){
-  const c=audio(),t=c.currentTime+(delay||0),o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();
-  o.type='triangle';o.frequency.value=freq;
-  f.type='lowpass';f.frequency.setValueAtTime(freq*8,t);
-  f.frequency.exponentialRampToValueAtTime(freq*2,t+1.5);
-  g.gain.setValueAtTime(.0001,t);
-  g.gain.exponentialRampToValueAtTime(level||.35,t+.01);
-  g.gain.exponentialRampToValueAtTime(.0001,t+2.4);
-  o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+2.5);
+  const c=audio(),t=c.currentTime+(delay||0),key=TONES[S.tone]?S.tone:'clean',T=TONES[key];
+  const src=c.createBufferSource();src.buffer=pluckBuf(freq,T,key);
+  const g=c.createGain();g.gain.value=(level||.35)*(T.drive?.55:.9);
+  src.connect(g);
+  if(T.drive){
+    const ws=c.createWaveShaper();ws.curve=driveCurve(T.drive);ws.oversample='2x';
+    const post=c.createBiquadFilter();post.type='lowpass';post.frequency.value=3800;
+    g.connect(ws);ws.connect(post);post.connect(c.destination);
+  } else g.connect(c.destination);
+  src.start(t);
 }
 
 /* ── metronome: Web Audio clock, 25 ms lookahead ───────────────── */
@@ -1226,6 +1301,14 @@ function setBpm(v){
 }
 document.querySelectorAll('.bpm').forEach(e=>e.oninput=()=>setBpm(+e.value));
 setBpm(S.bpm);
+$('tone').value=S.tone||'clean';
+$('tone').onchange=()=>{S.tone=$('tone').value;save();};
+$('tonetry').onclick=()=>{
+  const c=audio();if(c.state==='suspended')c.resume();
+  // an open E chord, so the difference between the three is obvious
+  [-29,-24,-19,-14,-10,-5].map((sm,i)=>sm+[0,2,2,1,0,0][i])
+    .forEach((sm,i)=>pluck(freqOf(sm),i*.035));
+};
 $('sub').value=S.sub;
 $('sub').onchange=()=>{S.sub=+$('sub').value;save();};
 $('countin').checked=S.count;
@@ -3574,6 +3657,49 @@ if(location.hash==='#test'){
     eq(chain.slice(1).every((e,i)=>Math.abs(e.shape.at-chain[i].shape.at)<=5),true,
        'and the hand never has to jump more than five frets');
     $('key').value=k;$('mode').value=m;
+  })();
+  (function(){                                  // the plucked string
+    const rate=44100;
+    const rmsOf=a=>{let x=0;for(let i=0;i<a.length;i++)x+=a[i]*a[i];return Math.sqrt(x/a.length);};
+    const centsOff=(f,got)=>Math.abs(1200*Math.log2(got/f));
+    [82.41,110,146.83,196,246.94,329.63,440,659.26].forEach(f=>{
+      const b=ksRender(f,1.2,rate,.9955,.85);
+      const got=detectPitch(b.slice(3000,5048),rate);
+      eq(got>0,true,'the string at '+f+' Hz has a pitch at all');
+      eq(centsOff(f,got)<4,true,'and it is '+f+' Hz, inside four cents');
+      const q=ksParts(f,rate);
+      eq(Math.abs((q.N+1.5-q.frac)-rate/f)<.001,true,
+         'the loop at '+f+' Hz is exactly the period it should be');
+      eq(q.frac>=0&&q.frac<1,true,'with the fraction where it belongs');
+    });
+    eq(ksParts(440,44100).N,99,'440 Hz is just under a hundred samples round');
+    eq(ksParts(20000,44100).N>=2,true,'an absurd pitch still makes a usable line');
+    plucks.clear();
+    const b1=pluckBuf(110,TONES.clean,'clean');
+    eq(pluckBuf(110,TONES.clean,'clean')===b1,true,'the same string is rendered once, not twice');
+    eq(pluckBuf(110,TONES.driven,'driven')===b1,false,'but a different tone gets its own string');
+    for(let i=0;i<60;i++)pluckBuf(100+i,TONES.clean,'clean');
+    eq(plucks.size<=49,true,'and the kept strings do not pile up forever');
+    plucks.clear();
+    const b=ksRender(196,2,rate,.9955,.85);
+    eq(b.length,88200,'two seconds of it');
+    eq(b.every(v=>v===v&&Math.abs(v)<4),true,'no runaway samples');
+    eq(rmsOf(b.slice(0,4096))>rmsOf(b.slice(80000,84096))*2,true,'and it dies away');
+    eq(b[b.length-1]===0||Math.abs(b[b.length-1])<.02,true,'ending quietly, with no click');
+    const dull=ksRender(196,.3,rate,.9955,.4),bright=ksRender(196,.3,rate,.9955,1);
+    const edge=a=>{let d=0;for(let i=1;i<2000;i++)d+=Math.abs(a[i]-a[i-1]);return d;};
+    eq(edge(dull)<edge(bright),true,'a softer pick starts duller');
+    const slow=ksRender(196,1,rate,.999,.85),fast=ksRender(196,1,rate,.99,.85);
+    eq(rmsOf(slow.slice(30000,34096))>rmsOf(fast.slice(30000,34096)),true,
+       'and less damping rings on longer');
+    eq(Object.keys(TONES).every(k=>TONES[k].damp<1&&TONES[k].damp>.9),true,
+       'every tone loses energy, none of them feeds back');
+    const cur=driveCurve(14);
+    eq(cur.length,1024,'the drive curve is a curve');
+    eq(cur[0]<-.9&&cur[1023]>.9,true,'that runs corner to corner');
+    eq(cur.every((v,i)=>i===0||v>=cur[i-1]),true,'and never turns back on itself');
+    eq(Math.abs(cur[512])<.05,true,'silence in, silence out');
+    eq(driveCurve(14)===cur,true,'curves are built once and kept');
   })();
   document.title='GuitarHub — tests pass';
   $('now').textContent='✓ tests pass';

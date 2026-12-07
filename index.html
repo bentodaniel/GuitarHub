@@ -1096,10 +1096,26 @@ function click(t,accent,sub){
 // first and the low ones ring on, which is the whole reason a real string sounds
 // different a second after it is struck. An oscillator and an envelope cannot do that,
 // which is why the old one sounded like a harp.
+// What makes a plucked string sound like an electric guitar rather than a harp is
+// mostly what happens after the string: where the pick hits it, where the pickup
+// listens, a speaker that stops dead above 5 kHz with a shout in the upper mids, a
+// valve that never leaves the signal quite alone, and a room. The string itself is
+// the easy part — these are the parts that were missing.
+//   pick   where you hit it, as a fraction of the string: nulls the harmonics whose
+//          node you struck, which is why picking by the bridge sounds thin and nasal
+//   pickup where the magnet listens from, same arithmetic, and the reason a bridge
+//          pickup bites and a neck pickup is round
+//   click  the pick itself hitting the wire, before the string gets going
+//   cab    the speaker's top end; a guitar speaker is done by 5 kHz
+//   pres   the upper-mid shout of that speaker, in dB
+//   wet    how much room you hear it in. Dry to the millimetre is the synth sound.
 const TONES={
- clean:   {damp:.9955,bright:.85,secs:2.2,drive:0},
- driven:  {damp:.9975,bright:.72,secs:2.8,drive:14},
- acoustic:{damp:.9910,bright:1,  secs:2.0,drive:0}
+ clean:   {damp:.9970,bright:.58,secs:3.0,drive:3,gain:.3,
+           pick:.22,pickup:.22,click:.35,cab:5000,pres:5,wet:.13},   // gain is post-valve
+ driven:  {damp:.9986,bright:.5, secs:3.4,drive:17,gain:.075,
+           pick:.17,pickup:.21,click:.22,cab:3600,pres:7,wet:.10},
+ acoustic:{damp:.9925,bright:.9, secs:2.2,drive:0,gain:1.5,
+           pick:.3, pickup:0,  click:.5, cab:8000,pres:2,wet:.2}
 };
 // The loop is a delay line of N+1 samples, a read that lands between two of them,
 // and a filter that averages each pair; measured end to end that comes to a period
@@ -1113,24 +1129,53 @@ function ksParts(freq,rate){
   if(frac<0){N--;frac+=1;}
   return {N:N,frac:frac};
 }
-function ksRender(freq,secs,rate,damp,bright){
-  const {N,frac}=ksParts(freq,rate);
+function ksRender(freq,secs,rate,damp,bright,T){
+  const {N,frac}=ksParts(freq,rate),o=T||{};
   const line=new Float32Array(N+1);
   let lp=0;
   for(let i=0;i<=N;i++){                       // a duller burst is a softer pick
     lp=bright*(Math.random()*2-1)+(1-bright)*lp;
     line[i]=lp;
   }
+  // Hitting the string somewhere kills the harmonics that have a node there: a string
+  // plucked a fifth of the way along has no fifth harmonic. That subtraction is the
+  // whole difference between picking over the neck and picking at the bridge.
+  if(o.pick>0){
+    const ex=line.slice(),d=Math.max(1,Math.round(o.pick*(N+1)));
+    for(let i=0;i<=N;i++)line[i]=ex[i]-ex[(i+d)%(N+1)];
+  }
   const len=Math.max(1,Math.ceil(secs*rate)),out=new Float32Array(len),tail=Math.floor(len*.08);
-  let idx=0,last=0;
+  // the pickup is a second point on the same string, so it is the same subtraction
+  const pd=o.pickup>0?Math.max(1,Math.round(o.pickup*(N+1))):0;
+  const hist=pd?new Float32Array(pd):null;
+  let idx=0,last=0,h=0,peak=1e-6,peak2=1e-6;
   for(let i=0;i<len;i++){
     const cur=line[idx],nxt=line[(idx+1)%(N+1)];
     const v=cur+frac*(nxt-cur);                // read between two samples
-    out[i]=v;
+    let y=v;
+    if(pd){y=v-hist[h];hist[h]=v;h=(h+1)%pd;}
+    out[i]=y;
+    if(Math.abs(y)>peak)peak=Math.abs(y);
     line[idx]=damp*.5*(v+last);                // and feed that back, not the raw pair
     last=v;
     idx=(idx+1)%(N+1);
   }
+  // the pick hitting the wire: a few milliseconds of noise that is not the string at
+  // all, and the thing your ear uses to decide something was actually played
+  if(o.click>0){
+    const n=Math.min(len,Math.round(rate*.006));
+    let hp=0,prev=0;
+    for(let i=0;i<n;i++){
+      const x=(Math.random()*2-1)*Math.pow(1-i/n,2.5);
+      hp=.72*(hp+x-prev);prev=x;               // keep the top of it, drop the thud
+      out[i]+=hp*o.click*peak*1.4;
+      if(Math.abs(out[i])>peak2)peak2=Math.abs(out[i]);
+    }
+  }
+  // Combs cost level and the pick adds it: one pass at the end so every tone leaves
+  // here at the same height and the gain knob means the same thing for all of them.
+  const k=.9/Math.max(peak,peak2);
+  for(let i=0;i<len;i++)out[i]*=k;
   for(let i=len-tail;i<len;i++)out[i]*=(len-i)/tail;   // no click where the buffer ends
   return out;
 }
@@ -1153,20 +1198,69 @@ function pluckBuf(freq,T,key){
   if(buf)return buf;
   if(plucks.size>48)plucks.clear();            // a chord is six notes; 48 is eight chords
   buf=c.createBuffer(1,Math.ceil(T.secs*c.sampleRate),c.sampleRate);
-  buf.getChannelData(0).set(ksRender(freq,T.secs,c.sampleRate,T.damp,T.bright));
+  buf.getChannelData(0).set(ksRender(freq,T.secs,c.sampleRate,T.damp,T.bright,T));
   plucks.set(k,buf);
   return buf;
+}
+// A short, dull room. Nothing you would call reverb — just enough that the note is
+// somewhere rather than nowhere, which is most of what "recorded" means to an ear.
+let roomBuf=null;
+function roomIR(c){
+  if(roomBuf)return roomBuf;
+  const len=Math.floor(c.sampleRate*.75),pre=Math.floor(c.sampleRate*.011);
+  roomBuf=c.createBuffer(2,len,c.sampleRate);
+  for(let ch=0;ch<2;ch++){
+    const d=roomBuf.getChannelData(ch);
+    let lp=0;
+    for(let i=pre;i<len;i++){
+      lp=.55*lp+.45*(Math.random()*2-1);       // dull: a room is not a cymbal
+      d[i]=lp*Math.pow(1-(i-pre)/(len-pre),3.4);
+    }
+  }
+  return roomBuf;
+}
+// One amp per tone, built once and left standing: valve, speaker, room. Rebuilding
+// this per note would be six waveshapers and six convolvers a strum.
+// One limiter across the lot. Six strings at once is six times one string, and the
+// difference between a guitar and a fuzzbox should be the tone control, not the
+// number of notes you happened to play.
+let master=null;
+function masterBus(){
+  if(master)return master;
+  const c=audio(),k=c.createDynamicsCompressor();
+  k.threshold.value=-8;k.knee.value=8;k.ratio.value=8;
+  k.attack.value=.004;k.release.value=.25;
+  const out=c.createGain();out.gain.value=1;      // give back what the limiter took
+  k.connect(out);out.connect(c.destination);
+  return master=k;
+}
+const amps={};
+function ampChain(key,T){
+  if(amps[key])return amps[key];
+  const c=audio(),input=c.createGain();
+  let n=input;
+  if(T.drive){
+    const ws=c.createWaveShaper();ws.curve=driveCurve(T.drive);ws.oversample='2x';
+    n.connect(ws);n=ws;
+  }
+  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=72;
+  const pres=c.createBiquadFilter();pres.type='peaking';
+  pres.frequency.value=2300;pres.Q.value=1.1;pres.gain.value=T.pres;
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=T.cab;lp.Q.value=.9;
+  n.connect(hp);hp.connect(pres);pres.connect(lp);
+  const dry=c.createGain();dry.gain.value=1-T.wet*.5;
+  const wet=c.createGain();wet.gain.value=T.wet;
+  const cv=c.createConvolver();cv.buffer=roomIR(c);
+  const bus=masterBus();
+  lp.connect(dry);dry.connect(bus);
+  lp.connect(cv);cv.connect(wet);wet.connect(bus);
+  return amps[key]={in:input};
 }
 function pluck(freq,delay,level){
   const c=audio(),t=c.currentTime+(delay||0),key=TONES[S.tone]?S.tone:'clean',T=TONES[key];
   const src=c.createBufferSource();src.buffer=pluckBuf(freq,T,key);
-  const g=c.createGain();g.gain.value=(level||.35)*(T.drive?.55:.9);
-  src.connect(g);
-  if(T.drive){
-    const ws=c.createWaveShaper();ws.curve=driveCurve(T.drive);ws.oversample='2x';
-    const post=c.createBiquadFilter();post.type='lowpass';post.frequency.value=3800;
-    g.connect(ws);ws.connect(post);post.connect(c.destination);
-  } else g.connect(c.destination);
+  const g=c.createGain();g.gain.value=(level||.35)*T.gain;
+  src.connect(g);g.connect(ampChain(key,T).in);
   src.start(t);
   return src;
 }
@@ -4212,6 +4306,66 @@ if(location.hash==='#test'){
     eq(cur.every((v,i)=>i===0||v>=cur[i-1]),true,'and never turns back on itself');
     eq(Math.abs(cur[512])<.05,true,'silence in, silence out');
     eq(driveCurve(14)===cur,true,'curves are built once and kept');
+    // how loud one harmonic is, averaged over a few plucks so the random pick
+    // does not decide the answer
+    const bin=(buf,f,off)=>{
+      let re=0,im=0,n=8192;
+      for(let i=0;i<n;i++){
+        const w=.5-.5*Math.cos(2*Math.PI*i/n),x=buf[off+i]*w,a=2*Math.PI*f*i/rate;
+        re+=x*Math.cos(a);im-=x*Math.sin(a);
+      }
+      return Math.sqrt(re*re+im*im)/n;
+    };
+    const RUNS=6;                               // the pick is random: ask it a few times
+    const harms=(T,bright)=>{
+      const acc=[0,0,0,0,0,0];
+      for(let k=0;k<RUNS;k++){
+        const bb=ksRender(196,2,rate,.997,bright===undefined?.6:bright,T);
+        for(let n=1;n<=6;n++)acc[n-1]+=bin(bb,196*n,2000);
+      }
+      return acc.map(v=>20*Math.log10(v/RUNS+1e-12));
+    };
+    const plain=harms(null);
+    eq(Math.max.apply(null,plain)-plain[0]<9,true,
+       'a bare string has its fundamental near the top');
+    const combed=harms({pickup:.25});
+    eq(combed[1]-combed[3]>12,true,
+       'a pickup a quarter of the way along kills the fourth harmonic');
+    eq(plain[1]-plain[3]<12,true,'which is the comb doing it, not the string');
+    const picked=harms({pick:.2});
+    eq(picked[1]-picked[4]>8,true,'and picking a fifth along kills the fifth');
+    const combedPitch=detectPitch(ksRender(196,2,rate,.997,.6,
+      {pick:.22,pickup:.22}).slice(3000,5048),rate);
+    eq(centsOff(196,combedPitch)<4,true,'none of which moves the note it is playing');
+    // the buffer is levelled at the end, so what the click buys is not loudness but
+    // a sharper front: the first few milliseconds against the note that follows
+    const onset=click=>{
+      let a=0;
+      for(let k=0;k<RUNS;k++){
+        const bb=ksRender(196,.5,rate,.997,.6,{pick:.22,pickup:.22,click:click});
+        a+=rmsOf(bb.slice(0,160))/rmsOf(bb.slice(6000,8000));
+      }
+      return a/RUNS;
+    };
+    eq(onset(.6)>onset(0)*1.2,true,'the pick itself is audible before the string is');
+    const loud=ksRender(196,.5,rate,.997,.6,{pick:.22,pickup:.22,click:.6});
+    eq(rmsOf(loud.slice(16000,18000))<rmsOf(loud.slice(0,1500)),true,
+       'and it is gone a moment later');
+    eq(Math.max.apply(null,Array.from(loud).map(Math.abs))<1.2,true,
+       'a combed string still fits in the buffer');
+    eq(Object.keys(TONES).every(k=>{const T=TONES[k];
+      return T.pick>=0&&T.pick<.5&&T.pickup>=0&&T.pickup<.5&&
+             T.cab>2000&&T.cab<12000&&T.wet>=0&&T.wet<.4&&T.gain>0&&T.gain<=2;}),true,
+      'every tone is a plausible guitar through a plausible amp');
+    const ir=roomIR(audio());
+    eq(ir.numberOfChannels,2,'the room has two ears');
+    eq(ir.length>audio().sampleRate*.5,true,'and lasts long enough to be one');
+    const ird=ir.getChannelData(0);
+    eq(ird[2],0,'nothing arrives before the sound does');
+    eq(rmsOf(ird.slice(1000,3000))>rmsOf(ird.slice(ird.length-3000)),true,
+       'and it dies away rather than hanging about');
+    eq(ampChain('clean',TONES.clean)===ampChain('clean',TONES.clean),true,
+       'one amp a tone, not one an note');
   })();
   (function(){                                  // tuning and capo move the whole neck
     const t=S.tuning,c=S.capo;

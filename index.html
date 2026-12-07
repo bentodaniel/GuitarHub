@@ -63,11 +63,12 @@
   .dots{display:flex;gap:10px;justify-content:center;margin:16px 0 4px}
   .strum{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
   .strum div{width:52px;text-align:center}
-  .strum b{display:block;font-size:30px;line-height:1.3;border-radius:8px;
+  .strum b{cursor:pointer;display:block;font-size:30px;line-height:1.3;border-radius:8px;
            background:var(--bg);border:1px solid var(--line);color:var(--txt);font-weight:400}
   .strum b.rest{color:var(--rest)}
   .strum b.on{border-color:var(--acc);background:var(--acchi);color:var(--acc)}
   .strum s{display:block;text-decoration:none;color:var(--dim);font-size:12px;margin-top:4px}
+  #diagnext svg{width:104px;height:auto}
   .dot{width:16px;height:16px;border-radius:50%;background:var(--line);transition:background .05s}
   .dot.hit{background:var(--acc)}
   .dot.hit.one{background:var(--txt)}
@@ -180,7 +181,33 @@
 
   <div class="panel" id="shapebox">
     <h2>Shape</h2>
-    <div class="flex"><div id="diag"></div></div>
+    <div class="flex" style="align-items:flex-start;gap:26px">
+      <div id="diag"></div>
+      <div id="nextwrap" style="text-align:center;display:none">
+        <div style="font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.6px">next</div>
+        <div id="diagnext"></div>
+      </div>
+    </div>
+    <label style="margin:8px 0 0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+      <input type="checkbox" id="chfing" checked> finger numbers
+    </label>
+  </div>
+
+  <div class="panel">
+    <h2>Movable shapes</h2>
+    <div class="row">
+      <div><label for="mvroot">Root</label><select id="mvroot"></select></div>
+      <div><label for="mvshape">Shape</label><select id="mvshape"></select></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn ghost" id="mvhear">Hear it</button></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn" id="mvadd">Add to the sequence</button></div>
+    </div>
+    <div class="flex" style="margin-top:12px"><div id="mvdiag"></div></div>
+    <p class="hint">One shape, twelve chords: the open E and A forms with the nut replaced by
+      your index finger, plus the two power chords. The number beside the grid is the fret the
+      shape starts on. These are the chords the open shapes cannot reach — and once a shape is
+      added to the sequence, the changing drill treats it like any other chord.</p>
   </div>
   <div class="panel">
     <h2>Tempo &amp; timing</h2>
@@ -273,8 +300,18 @@
 
   <div class="panel">
     <h2>Progress</h2>
+    <div id="streak" style="margin-bottom:12px;color:var(--dim)"></div>
     <div id="progress"></div>
     <div id="weak" style="margin-top:14px"></div>
+    <div class="flex" style="margin-top:16px">
+      <button class="btn ghost" id="expbtn">Export my data</button>
+      <label class="btn ghost" style="margin:0;text-transform:none;letter-spacing:0;font-size:16px;cursor:pointer">
+        Import<input type="file" id="impfile" accept="application/json,.json" style="display:none"></label>
+      <span id="iomsg" style="color:var(--dim);font-size:14px"></span>
+    </div>
+    <p class="hint">Everything the app knows — settings, scores, streak, the drills' miss lists —
+      lives in this browser and nowhere else, so clearing site data takes it with it. Export writes
+      it to a file you keep; importing replaces what is here with that file.</p>
     <p class="hint">Accuracy per drill, by day, for the last two weeks. The one-minute changes
       row shows the count, not a percentage. It only fills in on days you actually practise.</p>
   </div>
@@ -417,6 +454,8 @@
       <div><label for="fbmode">Drill</label><select id="fbmode">
         <option value="name">Name the note — I point, you name it</option>
         <option value="find">Find the note — I name it, you point</option>
+        <option value="interval">Find the interval — a 5th up from here</option>
+        <option value="octave">Find the octave — the same note, higher</option>
       </select></div>
       <div><label for="fbmax">Up to fret</label><select id="fbmax">
         <option value="5">5</option><option value="12" selected>12</option>
@@ -438,6 +477,7 @@
       <div id="fbfb" style="font-size:18px;min-height:26px;margin-top:8px"></div>
     </div>
     <div id="board" class="scroller" style="margin:4px 0 8px;text-align:center"></div>
+    <p class="hint" id="fbhint" style="text-align:center"></p>
     <div class="pick" id="fbanswers" style="justify-content:center"></div>
     <div class="flex" style="margin-top:14px">
       <button class="btn" id="fbgo">Start</button>
@@ -514,9 +554,33 @@
       <div class="dots" style="margin:0"></div>
     </div>
   </div>
+  <div class="panel">
+    <h2>Timing check</h2>
+    <div class="flex">
+      <button class="btn" id="tmgo">Use the microphone</button>
+      <button class="btn ghost" id="tmclear">Clear</button>
+      <span id="tmmsg" style="color:var(--dim);font-size:14px"></span>
+    </div>
+    <div id="tmbox" style="display:none;text-align:center;margin-top:12px">
+      <div id="tmbig" style="font-size:clamp(30px,8vw,52px);font-weight:700;line-height:1.1">—</div>
+      <div id="tmsub" style="color:var(--dim);min-height:22px"></div>
+      <div id="tmstrip" style="max-width:420px;margin:12px auto 0"></div>
+      <div style="max-width:420px;margin:2px auto 0;display:flex;justify-content:space-between;
+                  color:var(--dim);font-size:12px"><span>early</span><span>on the click</span><span>late</span></div>
+    </div>
+    <p class="hint">Start the metronome, then play along — single notes or chords, it only
+      listens for the attack. Every hit is measured against the click it was aiming at. Read the
+      <b>spread</b>, not the average: your microphone and your speakers add a fixed delay that
+      shifts everything late, but nothing can make a loose hand look tight. Under 20 ms of spread
+      is solid, over 50 is what an audience hears as sloppy.</p>
+  </div>
+
   <p class="hint">Your strumming hand never stops — it keeps going down on the numbers and up
     on the &amp;s whether or not a strum is marked. A dot is a miss, not a pause: the hand still
     travels, it just does not touch the strings. That is what makes a pattern sound even.</p>
+  <p class="hint">Click any cell to change it — down, up, miss, round again. The first edit
+    copies whatever is showing into <b>my pattern</b>, which is saved and still there next
+    time, and leaves the presets alone.</p>
   <p class="hint">Picking a pattern sets the click to eighths and the bar to four beats, so every
     cell gets a click. Chords come from the Chord changes tab, so build the progression there and
     strum it here.</p>
@@ -538,6 +602,15 @@
           <input type="checkbox" id="twalk"> walk up the neck
         </label></div>
     </div>
+    <div class="row" style="margin-top:14px">
+      <div><label style="margin:0;display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;font-size:14px">
+          <input type="checkbox" id="tramp"> speed ramp
+        </label></div>
+      <div><label for="trfrom">From</label><input type="number" id="trfrom" min="30" max="260" value="60" style="width:80px"></div>
+      <div><label for="trto">To</label><input type="number" id="trto" min="30" max="260" value="120" style="width:80px"></div>
+      <div><label for="trstep">Step</label><input type="number" id="trstep" min="1" max="20" value="4" style="width:72px"></div>
+      <div><label for="trevery">Every (passes)</label><input type="number" id="trevery" min="1" max="20" value="2" style="width:92px"></div>
+    </div>
   </div>
 
   <div class="panel">
@@ -551,6 +624,10 @@
       <div class="dots" style="margin:0"></div>
     </div>
   </div>
+  <p class="hint">The ramp moves the tempo for you: it starts the drill at <b>From</b> and adds
+    <b>Step</b> BPM every so many passes until it reaches <b>To</b>, then holds there. A pass is
+    one trip through the string path. Let it climb until the notes stop being clean, note that
+    number, and practise just under it — that edge is where the hand actually changes.</p>
   <p class="hint">One note a click, so the subdivision on the Tempo panel is your note value.
     Start slow enough that every note is clean — the point is the hand, not the speed. Keep each
     finger down once it has played, lift only when the string changes, and let the pinky do its
@@ -596,6 +673,30 @@
     <div id="scsteps" style="text-align:center;color:var(--dim);font-size:13px;margin-bottom:12px"></div>
     <div id="scboard" class="scroller" style="text-align:center"></div>
   </div>
+  <div class="panel">
+    <h2>Triads on string sets</h2>
+    <div class="row">
+      <div><label for="trroot">Root</label><select id="trroot"></select></div>
+      <div><label for="trqual">Quality</label><select id="trqual"></select></div>
+      <div><label for="trset">Strings</label><select id="trset"></select></div>
+      <div><label for="trinv">Inversion</label><select id="trinv">
+        <option value="all">all of them</option>
+        <option value="0">root position</option>
+        <option value="1">1st inversion</option>
+        <option value="2">2nd inversion</option>
+      </select></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn ghost" id="trplay">Play them</button></div>
+    </div>
+    <div id="trboard" class="scroller" style="text-align:center;margin-top:14px"></div>
+    <div id="trlist" style="text-align:center;color:var(--dim);font-size:14px;margin-top:6px"></div>
+    <p class="hint">Three notes, three strings, three ways to stack them — and that is the whole
+      chord. Move one shape up to the next inversion and you have the same chord in a new place
+      without a barre, which is how rhythm parts stay out of the singer's way. <b>R</b> is the
+      root; the other two are the 3rd and the 5th. Play the shapes in order up the neck, then
+      back down, and the set stops being three unrelated grips.</p>
+  </div>
+
   <p class="hint">The metronome here is the one from the Chord changes tab — same tempo, same
     transport, so starting it in either place starts it in both, and its accent follows the
     beats-per-bar set over there. Run it under the drone and play the box a note to the click.</p>
@@ -627,7 +728,10 @@
       </select></div>
       <div><label style="visibility:hidden">x</label>
         <button class="btn ghost" id="sendall">Send all to practice</button></div>
+      <div><label style="visibility:hidden">x</label>
+        <button class="btn ghost" id="keyguess">What key is my sequence in?</button></div>
     </div>
+    <div id="keyout" style="margin-top:10px;color:var(--dim)"></div>
     <table style="margin-top:14px"><thead><tr><th>Degree</th><th>Chord</th><th>Notes</th><th></th></tr></thead>
       <tbody id="diatonic"></tbody></table>
     <p class="hint">Numerals in caps are major, lowercase minor, ° diminished. The I, IV and V
@@ -748,7 +852,7 @@ function pluck(freq,delay,level){
 }
 
 /* ── metronome: Web Audio clock, 25 ms lookahead ───────────────── */
-let running=false,beat=0,nextT=0,timer=null,plan=[],queue=[];
+let running=false,beat=0,nextT=0,timer=null,plan=[],queue=[],grid=[];
 // Each chord slot is decided once and never rewritten. Shuffling the live list
 // instead rewrote slots whose beats were already scheduled, so the chord on
 // screen changed mid-bar and then changed again on the next "1".
@@ -770,6 +874,7 @@ function scheduler(){
       const t=nextT+k*spb/S.sub;
       click(t,k===0&&beat%S.bpb===0,k>0);
       queue.push({t:t,b:beat,s:k});
+      grid.push(t);if(grid.length>96)grid.shift();   // what the timing check measures against
     }
     nextT+=spb;
     beat++;
@@ -782,7 +887,7 @@ let beatHook=null;
 function start(){
   const c=audio();
   if(c.state==='suspended')c.resume();
-  running=true;beat=0;queue=[];replan();nextT=c.currentTime+.1;
+  running=true;beat=0;queue=[];grid=[];replan();nextT=c.currentTime+.1;
   timer=setInterval(scheduler,25);
   setRunLabel();
   draw();
@@ -823,6 +928,9 @@ function render(b){
     :'in '+left+' beat'+(left===1?'':'s');
   paintDots(running?bb%S.bpb:-1);
   $('diag').innerHTML=diagram(cur);
+  // the change you are about to make is the one worth looking at: show it small, beside it
+  $('nextwrap').style.display=nxt&&nxt!=='—'?'':'none';
+  if(nxt&&nxt!=='—')$('diagnext').innerHTML=diagram(nxt);
   const chip=S.seq.length&&eb>=0?chordIndexAt(eb,S.bpb,S.bpc,S.seq.length):-1;
   [...$('seq').children].forEach((el,k)=>el.classList.toggle('cur',running&&!S.shuffle&&k===chip));
 }
@@ -837,10 +945,35 @@ function draw(){
 }
 
 /* ── chord diagram ─────────────────────────────────────────────── */
+// A shape is six frets low to high, as '022100' or as an array once the frets pass 9.
+const parseShape=sh=>Array.isArray(sh)?sh.slice():sh.split('').map(c=>c==='x'?-1:+c);
+const shapeOf=name=>SHAPES[name]||(S.custom||{})[name];
+// Which finger goes where. Four fingers for four stopped strings, taken in order of
+// fret then string; more than four and the lowest fret becomes an index barre, which
+// is exactly the rule that turns an open E into an F.
+// Four shapes where the taught fingering beats the derived one: all of them keep a
+// finger parked where the fuller chord needs it, so E minor can become E without
+// rebuilding the hand. Everything else comes out of the rule below.
+const FINGERS={'Em':'.23...','Em7':'.2....','Esus4':'.234..','Dsus4':'...134'};
+function fingersFor(shape,name){
+  if(name&&FINGERS[name])return FINGERS[name].split('').map(c=>c==='.'?null:+c);
+  const f=parseShape(shape),out=f.map(()=>null);
+  const held=f.map((n,i)=>({i:i,f:n})).filter(x=>x.f>0);
+  if(!held.length)return out;
+  const min=Math.min.apply(null,held.map(x=>x.f));
+  const barre=held.length>4?held.filter(x=>x.f===min):[];
+  barre.forEach(x=>out[x.i]=1);
+  const rest=held.filter(x=>out[x.i]===null).sort((a,b)=>a.f-b.f||a.i-b.i);
+  // over a barre the spare fingers work back from the pinky: two notes left means
+  // ring and pinky, which is how every E-shape minor barre is actually held
+  let next=barre.length?Math.max(2,5-rest.length):1;
+  rest.forEach(x=>{out[x.i]=Math.min(4,next);next++;});
+  return out;
+}
 function diagram(name){
-  const sh=SHAPES[name];
+  const sh=shapeOf(name);
   if(!sh)return '<p class="hint">No shape stored for '+name+' — look it up and it still works as a changing drill.</p>';
-  const f=sh.split('').map(c=>c==='x'?-1:+c);
+  const f=parseShape(sh),fing=fingersFor(sh,name),nums=$('chfing')&&$('chfing').checked;
   const played=f.filter(n=>n>0);
   const min=played.length?Math.min(...played):1;
   const base=min>3?min:1, frets=4, W=150,H=170,x0=25,y0=34,dx=20,dy=30;
@@ -853,10 +986,63 @@ function diagram(name){
     const x=x0+i*dx;
     if(n<0)s+='<text x="'+x+'" y="'+(y0-6)+'" fill="var(--dim)" font-size="13" text-anchor="middle">×</text>';
     else if(n===0)s+='<circle cx="'+x+'" cy="'+(y0-11)+'" r="4.5" fill="none" stroke="var(--dim)"/>';
-    else s+='<circle cx="'+x+'" cy="'+(y0+(n-base+.5)*dy)+'" r="7" fill="var(--acc)"/>';
+    else{
+      const cy=y0+(n-base+.5)*dy;
+      s+='<circle cx="'+x+'" cy="'+cy+'" r="7.5" fill="var(--acc)"/>';
+      if(nums&&fing[i])s+='<text x="'+x+'" y="'+(cy+3.5)+'" font-size="10" text-anchor="middle" '+
+        'fill="var(--ontxt)">'+fing[i]+'</text>';
+    }
   });
   return s+'</svg>';
 }
+
+// Each movable form is written as frets above its root, with the root on string 6 or 5.
+// Slide it to the fret where that string plays the root and the chord names itself.
+const MOVABLE={
+ 'major (E shape)':  {rs:0,fr:[0,2,2,1,0,0]},
+ 'minor (E shape)':  {rs:0,fr:[0,2,2,0,0,0]},
+ '7 (E shape)':      {rs:0,fr:[0,2,0,1,0,0]},
+ 'm7 (E shape)':     {rs:0,fr:[0,2,0,0,0,0]},
+ 'major (A shape)':  {rs:1,fr:[-1,0,2,2,2,0]},
+ 'minor (A shape)':  {rs:1,fr:[-1,0,2,2,1,0]},
+ '7 (A shape)':      {rs:1,fr:[-1,0,2,0,2,0]},
+ 'm7 (A shape)':     {rs:1,fr:[-1,0,2,0,1,0]},
+ 'power 5 (6th string)':{rs:0,fr:[0,2,2,-1,-1,-1]},
+ 'power 5 (5th string)':{rs:1,fr:[-1,0,2,2,-1,-1]}
+};
+// lowest fret from 1 up where that string plays the root: an open string is not movable
+function rootFretOn(st,root){
+  for(let f=1;f<=12;f++)if(noteAt(st,f)===root)return f;
+  return 1;
+}
+function movableShape(root,form){
+  const m=MOVABLE[form],at=rootFretOn(m.rs,root);
+  return {at:at,frets:m.fr.map(n=>n<0?-1:n+at)};
+}
+const QUALSHORT={'major':'','minor':'m','7':'7','m7':'m7','power 5':'5'};
+function movableName(root,form){
+  const q=form.slice(0,form.indexOf('(')).trim();
+  return root+(QUALSHORT[q]!==undefined?QUALSHORT[q]:q)+' '+form.slice(form.indexOf('('));
+}
+$('mvroot').innerHTML=NOTES.map(n=>'<option'+(n==='F'?' selected':'')+'>'+n+'</option>').join('');
+$('mvshape').innerHTML=Object.keys(MOVABLE).map(k=>'<option>'+k+'</option>').join('');
+function drawMovable(){
+  const name=movableName($('mvroot').value,$('mvshape').value);
+  (S.custom||(S.custom={}))[name]=movableShape($('mvroot').value,$('mvshape').value).frets;
+  $('mvdiag').innerHTML=diagram(name);
+}
+$('mvroot').onchange=$('mvshape').onchange=drawMovable;
+$('chfing').onchange=()=>{drawMovable();render();};
+$('mvhear').onclick=()=>{
+  const c=audio();if(c.state==='suspended')c.resume();
+  movableShape($('mvroot').value,$('mvshape').value).frets
+    .forEach((n,i)=>{if(n>=0)pluck(freqOf(STD[i]+n),i*.05);});
+};
+$('mvadd').onclick=()=>{
+  drawMovable();
+  S.seq.push(movableName($('mvroot').value,$('mvshape').value));
+  save();drawSeq();render(0);
+};
 
 /* ── sequence editing ──────────────────────────────────────────── */
 function drawSeq(){
@@ -934,6 +1120,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   menuShut();
   if(b.dataset.tab!=='scales'){droneOff();$('scback').value='off';$('scchord').textContent='';}
   if(b.dataset.tab!=='routine')recStop();
+  if(b.dataset.tab!=='rhythm')tmStop();
   if(b.dataset.tab!=='tuner'){micStop();bnStop();}  // the microphone never stays on behind your back
   if(b.dataset.tab==='routine')drawProgress();
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
@@ -1005,6 +1192,48 @@ $('diatonic').onclick=e=>{
   S.seq.push(c);save();drawSeq();render(0);
 };
 $('sendall').onclick=()=>{S.seq=diatonic().map(c=>c.name);save();drawSeq();render(0);};
+
+// Backwards: a pile of chords, which key holds all of them? Sevenths count as their
+// triad, because a G7 in C is still the V and nothing else moves.
+const MINQUAL=['m','dim','','m','m','',''];
+function parseChord(name){
+  const m=/^([A-G][#b]?)(.*)$/.exec((name||'').trim());
+  if(!m)return null;
+  const root=m[1].replace('b','#')==='Cb'?'B':m[1];
+  let pc=NOTES.indexOf(root);
+  if(pc<0){const flat={Db:1,Eb:3,Gb:6,Ab:8,Bb:10};pc=flat[m[1]];}
+  if(pc===undefined||pc<0)return null;
+  const rest=m[2];
+  const q=/dim|°/.test(rest)?'dim':(/^m(?!aj)/.test(rest)?'m':'');
+  return {pc:pc,q:q};
+}
+function keyChords(rootName,mode){
+  const r=NOTES.indexOf(rootName),q=mode==='major'?MAJQUAL:MINQUAL;
+  return SCALE[mode].map((iv,i)=>({pc:(r+iv)%12,q:q[i]}));
+}
+function guessKey(names){
+  const got=names.map(parseChord).filter(Boolean);
+  const out=[];
+  NOTES.forEach(n=>['major','minor'].forEach(m=>{
+    const set=keyChords(n,m);
+    out.push({name:n+' '+m,
+      hits:got.filter(c=>set.some(x=>x.pc===c.pc&&x.q===c.q)).length,of:got.length});
+  }));
+  return out.sort((a,b)=>b.hits-a.hits||a.name.localeCompare(b.name));
+}
+$('keyguess').onclick=()=>{
+  if(!S.seq.length){$('keyout').textContent='The sequence is empty.';return;}
+  const r=guessKey(S.seq);
+  if(!r.length||!r[0].hits){$('keyout').textContent='No key fits those — check the chord names.';return;}
+  const best=r.filter(x=>x.hits===r[0].hits).slice(0,3);
+  const all=r[0].hits===r[0].of;
+  $('keyout').innerHTML=(all?'':'Nothing fits all of them. Closest: ')+
+    '<b style="color:var(--acc)">'+best.map(b=>b.name).join('</b> or <b>')+
+    '</b> — '+r[0].hits+' of '+r[0].of+' chords fit'+
+    (all&&best.length>1
+      ? '. Relatives share their chords; the one the sequence keeps landing on is home.'
+      : all?'.':'. A chord from outside the key is normal — a borrowed chord is a choice, not a mistake.');
+};
 $('key').onchange=$('mode').onchange=drawTheory;
 $('ivals').innerHTML=[['0','unison / root'],['1','minor 2nd'],['2','major 2nd'],['3','minor 3rd — the minor chord'],
  ['4','major 3rd — the major chord'],['5','perfect 4th'],['6','tritone'],['7','perfect 5th — power chord'],
@@ -1160,12 +1389,44 @@ function fbScore(){
 function fbHear(){
   if(!fq||!$('fbhear').checked)return;
   const c=audio();if(c.state==='suspended')c.resume();
-  pluck(freqOf(STD[fq.st]+fq.f));
+  pluck(freqOf(semiAt(fq.st,fq.f)));
+  if(fbIvMode())pluck(freqOf(fbWant()),.5);    // the interval, so the ear gets a say too
 }
-const fbKey=c=>c.n+' on '+noteAt(c.st,0);
+// Intervals are asked by exact pitch, not by note name: "the 5th above this D" is
+// one pitch, which happens to sit in two or three places. Finding those places is
+// the skill — the octave shapes are the same idea one interval wider.
+const IVCHOICE=[[3,'minor 3rd'],[4,'major 3rd'],[5,'perfect 4th'],[7,'perfect 5th'],
+                [9,'major 6th'],[10,'minor 7th'],[12,'octave']];
+const fbIvMode=()=>$('fbmode').value==='interval'||$('fbmode').value==='octave';
+const fbDrill=()=>fbIvMode()?'intervals on the neck':'fretboard';
+const fbKey=c=>c.ivn?c.ivn:c.n+' on '+noteAt(c.st,0);
+const fbWant=()=>semiAt(fq.st,fq.f)+fq.iv;
+const fbAnswer=()=>fbIvMode()?nameOf(fbWant()):fq.n;
+// every place on the board that is exactly that pitch
+function fbTargets(cell,iv){
+  const want=semiAt(cell.st,cell.f)+iv,out=[];
+  for(let st=0;st<6;st++)for(let f=0;f<=FB.max;f++)if(semiAt(st,f)===want)out.push({st:st,f:f});
+  return out;
+}
 function fbNext(){
-  fq=missPick('fretboard',fbCells(),fbKey);
-  fLock=false;$('fbfb').textContent='';$('fbgo').textContent='Skip';
+  const cells=fbCells();
+  fLock=false;$('fbfb').textContent='';$('fbgo').textContent='Skip';$('fbhint').textContent='';
+  if(fbIvMode()){
+    const iv=$('fbmode').value==='octave'?[12,'octave']
+      :missPick('intervals on the neck',IVCHOICE,x=>x[1]);
+    let start=null;
+    for(let t=0;t<60&&!start;t++){const c=pick1(cells);if(fbTargets(c,iv[0]).length)start=c;}
+    if(!start)start=cells[0];
+    fq={st:start.st,f:start.f,n:start.n,iv:iv[0],ivn:iv[1]};
+    $('fbprompt').innerHTML='From the marked note (<b>'+start.n+'</b> on the '+
+      noteAt(start.st,0)+' string), find the <b style="color:var(--acc)">'+iv[1]+'</b> above it';
+    $('board').innerHTML=drawBoard([{st:fq.st,f:fq.f,label:'●',colour:'var(--acc)'}]);
+    $('fbhint').textContent='Any position at that exact pitch counts — there are usually two or three.';
+    $('fbanswers').innerHTML='';
+    fbHear();
+    return;
+  }
+  fq=missPick('fretboard',cells,fbKey);
   if($('fbmode').value==='name'){
     $('fbprompt').textContent='Which note is this?';
     $('board').innerHTML=drawBoard([fq]);
@@ -1179,11 +1440,17 @@ function fbNext(){
   fbHear();
 }
 function fbJudge(ok,mark,said){
-  fAsked++;logAnswer('fretboard',ok,fbKey(fq));
-  if(ok){fRight++;fRun++;$('fbfb').innerHTML='<span style="color:var(--acc2)">✓ '+fq.n+'</span>';}
-  else{fRun=0;$('fbfb').innerHTML='<span style="color:var(--bad)">✗ '+said+'</span> — it was <b>'+fq.n+'</b>';}
+  fAsked++;logAnswer(fbDrill(),ok,fbKey(fq));
+  const want=fbAnswer();
+  if(ok){fRight++;fRun++;$('fbfb').innerHTML='<span style="color:var(--acc2)">✓ '+want+'</span>';}
+  else{fRun=0;$('fbfb').innerHTML='<span style="color:var(--bad)">✗ '+said+'</span> — it was <b>'+want+'</b>';}
   fbScore();fLock=true;
-  $('board').innerHTML=drawBoard([{st:mark.st,f:mark.f,colour:ok?'var(--acc2)':'var(--bad)'}]);
+  const shown=[{st:mark.st,f:mark.f,colour:ok?'var(--acc2)':'var(--bad)'}];
+  if(fbIvMode()){
+    shown.unshift({st:fq.st,f:fq.f,label:'●',colour:'var(--acc)'});
+    if(!ok)fbTargets(fq,fq.iv).forEach(t=>shown.push({st:t.st,f:t.f,colour:'var(--off)'}));
+  }
+  $('board').innerHTML=drawBoard(shown);
   if(ok)setTimeout(fbNext,800); else $('fbgo').textContent='Next';
 }
 $('fbanswers').onclick=e=>{
@@ -1193,8 +1460,13 @@ $('fbanswers').onclick=e=>{
 };
 $('board').onclick=e=>{
   const d=e.target.dataset;
-  if(d.st===undefined||!fq||fLock||$('fbmode').value!=='find')return;
+  if(d.st===undefined||!fq||fLock)return;
   const st=+d.st,f=+d.f;
+  if(fbIvMode()){
+    if(st===fq.st&&f===fq.f)return;          // that is the note you were given
+    return fbJudge(semiAt(st,f)===fbWant(),{st:st,f:f},nameOf(semiAt(st,f)));
+  }
+  if($('fbmode').value!=='find')return;
   if(st!==fq.st)return;                      // wrong string: ignore, no penalty
   fbJudge(noteAt(st,f)===fq.n,{st:st,f:f},noteAt(st,f));
 };
@@ -1203,6 +1475,7 @@ function fbReset(){
   fq=null;fRight=fAsked=fRun=0;fLock=false;fbScore();
   $('fbprompt').textContent='Press start for the first one.';
   $('fbfb').textContent='';$('fbanswers').innerHTML='';$('fbgo').textContent='Start';
+  $('fbhint').textContent='';
   $('board').innerHTML=drawBoard([]);
 }
 $('fbmode').onchange=fbReset;
@@ -1345,6 +1618,62 @@ $('dronevol').oninput=()=>{if(droneNodes)
 $('scroot').onchange=$('sctype').onchange=()=>{drawScale();if(droneNodes)droneOn();};
 
 
+/* ── triads on string sets ─────────────────────────────────── */
+// Searched, not tabulated: three nested loops over fifteen frets is 4096 tries and
+// finds every inversion of every triad on every string set, including the ones a
+// shape table would have left out.
+const TRIADQ={major:[0,4,7],minor:[0,3,7],diminished:[0,3,6],augmented:[0,4,8]};
+const STRSETS={'1–2–3 (top)':[3,4,5],'2–3–4':[2,3,4],'3–4–5':[1,2,3],'4–5–6 (bottom)':[0,1,2]};
+const semiAt=(st,f)=>STD[st]+f;
+// STD is measured from A4, so semitone 0 is an A: shift to line up with NOTES, which starts at C
+const pcOf=semis=>(((semis+9)%12)+12)%12;
+const TRDEG={0:'R',3:'3',4:'3',6:'5',7:'5',8:'5'};
+const INVNAME=['root position','1st inversion','2nd inversion'];
+function triadShapes(rootName,qual,set,maxFret){
+  const root=NOTES.indexOf(rootName),iv=TRIADQ[qual];
+  const want=iv.map(i=>(root+i)%12).slice().sort((a,b)=>a-b).join(),F=maxFret||15,out=[],seen={};
+  for(let a=0;a<=F;a++)for(let b=0;b<=F;b++)for(let c=0;c<=F;c++){
+    const fr=[a,b,c],m=fr.map((f,i)=>semiAt(set[i],f));
+    if(!(m[0]<m[1]&&m[1]<m[2]))continue;                       // one note per string, going up
+    const pcs=m.map(pcOf);
+    if(pcs.slice().sort((x,y)=>x-y).join()!==want)continue;
+    if(Math.max.apply(null,fr)-Math.min.apply(null,fr)>4)continue;   // a hand, not a stretch
+    const k=fr.join();if(seen[k])continue;seen[k]=1;
+    const low=((pcs[0]-root)%12+12)%12;
+    out.push({frets:fr,set:set,deg:pcs.map(x=>TRDEG[((x-root)%12+12)%12]),
+              inv:low===0?0:(low===3||low===4?1:2),at:Math.min.apply(null,fr)});
+  }
+  return out.sort((x,y)=>x.at-y.at);
+}
+$('trroot').innerHTML=NOTES.map(n=>'<option'+(n==='C'?' selected':'')+'>'+n+'</option>').join('');
+$('trqual').innerHTML=Object.keys(TRIADQ).map(k=>'<option>'+k+'</option>').join('');
+$('trset').innerHTML=Object.keys(STRSETS).map(k=>'<option>'+k+'</option>').join('');
+let trNow=[];
+function drawTriads(){
+  const set=STRSETS[$('trset').value],want=$('trinv').value;
+  trNow=triadShapes($('trroot').value,$('trqual').value,set,15);
+  const marks=[];
+  trNow.forEach(sh=>{
+    const off=want!=='all'&&+want!==sh.inv;
+    sh.frets.forEach((f,i)=>marks.push({st:set[i],f:f,label:sh.deg[i],
+      colour:off?'var(--off2)':(sh.deg[i]==='R'?'var(--acc)':'var(--off)')}));
+  });
+  $('trboard').innerHTML=drawBoard(marks,15);
+  const show=trNow.filter(sh=>want==='all'||+want===sh.inv);
+  $('trlist').textContent=show.length
+    ? show.map(sh=>INVNAME[sh.inv]+' at fret '+sh.at).join('   ·   ')
+    : 'nothing in the first fifteen frets for that one';
+}
+$('trplay').onclick=()=>{
+  const c=audio();if(c.state==='suspended')c.resume();
+  const want=$('trinv').value;
+  const show=trNow.filter(sh=>want==='all'||+want===sh.inv);
+  show.forEach((sh,i)=>sh.frets.forEach((f,j)=>
+    pluck(freqOf(semiAt(sh.set[j],f)),i*1.1+j*.05,.3)));
+};
+['trroot','trqual','trset','trinv'].forEach(id=>$(id).onchange=drawTriads);
+
+
 /* ── technique: four-finger dexterity drills ───────────────────── */
 const PERMS=(function(){
   const out=[],go=(cur,rest)=>rest.length
@@ -1370,7 +1699,8 @@ function techAt(i){
 function techShow(n,ready){
   $('tbig').textContent=ready?'get ready':'finger '+n.finger;
   $('tsub').textContent='string '+(6-n.st)+' ('+noteAt(n.st,0)+')   ·   fret '+n.f+
-    '   ·   order '+n.order.join('-')+'   ·   pass '+(n.pass+1);
+    '   ·   order '+n.order.join('-')+'   ·   pass '+(n.pass+1)+
+    ($('tramp').checked?'   ·   ramp '+S.bpm+' of '+$('trto').value+' BPM':'');
   const marks=[];
   for(let k=0;k<4;k++){
     const f=n.base+n.order[k]-1,cur=f===n.f;
@@ -1378,14 +1708,29 @@ function techShow(n,ready){
   }
   $('tboard').innerHTML=drawBoard(marks,12);
 }
+// Pure: the tempo this pass should be running at. Clamped at both ends, so a
+// ramp that is typed backwards holds still instead of running away.
+function rampBpm(pass,from,to,step,every){
+  const up=to>=from,n=Math.floor(pass/Math.max(1,every))*Math.max(0,step);
+  return Math.round(up?Math.min(to,from+n):Math.max(to,from-n));
+}
+let techPass=-1;
 function techTick(b,sub){
   if(!$('tech').classList.contains('on'))return;
   const i=(b-countBeats())*S.sub+sub;
-  if(i<0)return techShow(techAt(0),true);
-  techShow(techAt(i));
+  if(i<0){techPass=-1;return techShow(techAt(0),true);}
+  const n=techAt(i);
+  if($('tramp').checked&&n.pass!==techPass){
+    techPass=n.pass;
+    setBpm(rampBpm(n.pass,+$('trfrom').value,+$('trto').value,+$('trstep').value,+$('trevery').value));
+  }
+  techShow(n);
 }
-['tord','tpath','tfret','twalk'].forEach(id=>
+['tord','tpath','tfret','twalk','tramp','trfrom','trto','trstep','trevery'].forEach(id=>
   $(id).onchange=$(id).oninput=()=>techShow(techAt(0)));
+// starting the drill with the ramp on begins at the bottom, not wherever the dial was left
+$('tramp').onchange=()=>{if($('tramp').checked&&!running)setBpm(+$('trfrom').value);
+  techPass=-1;techShow(techAt(0));};
 
 
 /* ── rhythm: strumming patterns on an eighth-note grid ─────────── */
@@ -1400,16 +1745,29 @@ const PATTERNS={
   'ballad — D D DU':'D---D-DU'
 };
 const COUNTS=['1','&','2','&','3','&','4','&'];
+const MYPAT='my pattern';
+PATTERNS[MYPAT]=S.strum||'D-DU-UDU';
 $('rpat').innerHTML=Object.keys(PATTERNS).map(k=>'<option>'+k+'</option>').join('');
-const rPattern=()=>PATTERNS[$('rpat').value];
+const rPattern=()=>PATTERNS[$('rpat').value]||PATTERNS[MYPAT];
+// Click a cell to cycle it: down, up, miss. Editing any preset copies it to your own
+// pattern first, so the presets stay as they were.
+function rEdit(i){
+  const cur=rPattern();
+  const next=cur[i]==='D'?'U':cur[i]==='U'?'-':'D';
+  PATTERNS[MYPAT]=cur.slice(0,i)+next+cur.slice(i+1);
+  S.strum=PATTERNS[MYPAT];save();
+  $('rpat').value=MYPAT;
+  drawRhythm(-1);
+}
 // which eighth is sounding, whatever subdivision the click is set to
 const eighthAt=(beat,sub,subs)=>((beat%4)+4)%4*2+Math.floor(sub*2/subs);
 function drawRhythm(cell){
   const pat=rPattern();
   $('rgrid').innerHTML=pat.split('').map((c,i)=>
-    '<div><b class="'+(c==='-'?'rest':'')+(i===cell?' on':'')+'">'+
+    '<div><b data-i="'+i+'" class="'+(c==='-'?'rest':'')+(i===cell?' on':'')+'">'+
     (c==='D'?'↓':c==='U'?'↑':'·')+'</b><s>'+COUNTS[i]+'</s></div>').join('');
 }
+$('rgrid').onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i!==undefined)rEdit(+i);};
 function rhyTick(b,sub){
   if(!$('rhythm').classList.contains('on'))return;
   const eb=b-countBeats();
@@ -1424,6 +1782,66 @@ $('rpat').onchange=()=>{
   drawRhythm(-1);paintDots(running?-1:-1);
 };
 $('rchord').onchange=()=>{if(!running)$('rchordname').textContent='—';};
+
+/* ── timing check ────────────────────────────────────────────── */
+// A pick attack is a jump in energy, not a pitch — so this watches the raw window
+// and ignores what note it was. A hit counts once every 120 ms at most, which is
+// faster than anyone strums and slow enough that one chord is not six onsets.
+const TMGATE=.02,TMRISE=2.2,TMREFRACT=.12;
+let tmEnv=0,tmLast=0,tmOffs=[];
+const rms=buf=>{let s=0;for(let i=0;i<buf.length;i++)s+=buf[i]*buf[i];return Math.sqrt(s/buf.length);};
+// the click this hit was aiming at, and how late it was, in seconds
+function nearestGrid(t,times){
+  let best=null;
+  times.forEach(g=>{const d=t-g;if(best===null||Math.abs(d)<Math.abs(best))best=d;});
+  return best;
+}
+const mean=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+const spread=a=>{const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)*(v-m))));};
+function tmStrip(){
+  const W=200,H=44,ms=o=>Math.max(-100,Math.min(100,o));
+  let g='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'">';
+  g+='<rect x="'+(W/2-20)+'" y="0" width="40" height="'+H+'" fill="var(--acchi)"/>';
+  g+='<line x1="'+(W/2)+'" y1="0" x2="'+(W/2)+'" y2="'+H+'" stroke="var(--line)" stroke-width="2"/>';
+  tmOffs.slice(-30).forEach((o,i,arr)=>{
+    const x=W/2+ms(o)*(W/2)/100,y=4+(H-8)*(i/Math.max(1,arr.length-1));
+    g+='<circle cx="'+x+'" cy="'+y+'" r="2.6" fill="'+(Math.abs(o)<30?'var(--acc2)':'var(--acc)')+'"/>';
+  });
+  $('tmstrip').innerHTML=g+'</svg>';
+}
+function tmShow(){
+  if(!tmOffs.length){$('tmbig').textContent='—';
+    $('tmsub').textContent=running?'play along with the click':'start the metronome';tmStrip();return;}
+  const sp=spread(tmOffs),mn=mean(tmOffs);
+  $('tmbig').textContent=Math.round(sp)+' ms spread';
+  $('tmbig').style.color=sp<20?'var(--acc2)':sp<50?'var(--txt)':'var(--bad)';
+  $('tmsub').textContent=(mn>0?'+':'')+Math.round(mn)+' ms average   ·   '+tmOffs.length+' hits'+
+    '   ·   '+Math.round(100*tmOffs.filter(o=>Math.abs(o)<30).length/tmOffs.length)+'% inside 30 ms';
+  tmStrip();
+}
+function tmFrame(f,buf,t){
+  const level=rms(buf);
+  const hit=running&&level>TMGATE&&level>tmEnv*TMRISE&&(t-tmLast)>TMREFRACT;
+  tmEnv=Math.max(level,tmEnv*.85);
+  if(!hit)return;
+  tmLast=t;
+  const d=nearestGrid(t,grid);
+  if(d===null||Math.abs(d)>30/S.bpm)return;          // closer to no click than to one
+  tmOffs.push(d*1000);if(tmOffs.length>120)tmOffs.shift();
+  logAnswer('timing',Math.abs(d*1000)<30);
+  tmShow();
+}
+function tmStop(){micClose(tmFrame);$('tmbox').style.display='none';
+  $('tmgo').textContent='Use the microphone';}
+$('tmgo').onclick=()=>{
+  if(micSubs.has(tmFrame))return tmStop();
+  $('tmmsg').textContent='asking for the microphone…';
+  micOpen(tmFrame).then(()=>{
+    $('tmmsg').textContent='';$('tmbox').style.display='';
+    $('tmgo').textContent='Stop listening';tmEnv=0;tmShow();
+  }).catch(e=>{micClose(tmFrame);$('tmmsg').textContent=micErr(e);});
+};
+$('tmclear').onclick=()=>{tmOffs=[];tmShow();};
 
 
 /* ── circle of fifths + chord formulas ─────────────────────────── */
@@ -1706,8 +2124,52 @@ function drawWeak(){
     : '<p class="hint">Nothing flagged yet. Miss a note or an interval and the drill starts '+
       'bringing it back more often than the ones you know.</p>';
 }
+// A day counts if any drill logged anything. Today not being practised yet does not
+// break a run that reached yesterday — the day is not over.
+function streakDays(has,from){
+  const d=new Date(from+'T00:00:00Z');
+  let n=0,i=has(from)?0:1;
+  for(;i<400;i++){
+    const x=new Date(d);x.setUTCDate(d.getUTCDate()-i);
+    if(!has(x.toISOString().slice(0,10)))break;
+    n++;
+  }
+  return n;
+}
+function drawStreak(){
+  const st=S.stats||{},has=d=>Object.keys(st).some(k=>st[k][d]);
+  const n=streakDays(has,today()),two=lastDays(14).filter(has).length;
+  $('streak').innerHTML=n
+    ? '<b style="color:var(--acc)">'+n+' day'+(n===1?'':'s')+' in a row</b>   ·   '+
+      two+' of the last 14'
+    : two?'nothing today yet · '+two+' of the last 14 days':'';
+}
+$('expbtn').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+  a.download='guitarhub-'+today()+'.json';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  $('iomsg').textContent='saved as '+a.download;
+};
+$('impfile').onchange=e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    let data;
+    try{data=JSON.parse(r.result);}catch(err){$('iomsg').textContent='that file is not JSON.';return;}
+    if(!data||typeof data!=='object'||Array.isArray(data)){
+      $('iomsg').textContent='that file is not a GuitarHub export.';return;}
+    Object.keys(S).forEach(k=>delete S[k]);
+    Object.assign(S,data);save();
+    $('iomsg').textContent='imported — reloading…';
+    setTimeout(()=>location.reload(),400);
+  };
+  r.readAsText(file);
+  e.target.value='';
+};
 function drawProgress(){
-  drawWeak();
+  drawWeak();drawStreak();
   const st=S.stats||{},days=lastDays(14),names=Object.keys(st);
   if(!names.length){$('progress').innerHTML='<p class="hint">Nothing logged yet. Answer a few '+
     'questions in any drill and they will show up here.</p>';return;}
@@ -1808,7 +2270,8 @@ function micFrame(){
   if(!micAnalyser)return;
   micAnalyser.getFloatTimeDomainData(micBuf);
   const f=detectPitch(micBuf,audio().sampleRate);
-  micSubs.forEach(fn=>fn(f));
+  const t=audio().currentTime;
+  micSubs.forEach(fn=>fn(f,micBuf,t));
 }
 function micTuner(f){
   if(f<0){$('miccents').textContent='…';return;}
@@ -1950,7 +2413,7 @@ $('recgo').onclick=()=>{
 };
 
 /* ── boot ──────────────────────────────────────────────────────── */
-drawSeq();drawStrings();bnStrings();drawTheory();drawAnswers();fbReset();drawScale();techShow(techAt(0));drawRhythm(-1);rdReset();cmShowBest();drawRoutine();drawProgress();render(0);
+drawSeq();drawStrings();bnStrings();drawTheory();drawTriads();drawMovable();drawAnswers();fbReset();drawScale();techShow(techAt(0));drawRhythm(-1);rdReset();cmShowBest();drawRoutine();drawProgress();render(0);
 $('tabname').textContent=document.querySelector('nav button.on').textContent;
 // Boards already drawn keep var() in their fill attributes, so flipping the
 // palette recolours them with no redraw.
@@ -2345,6 +2808,120 @@ if(location.hash==='#test'){
     eq(micSubs.size,1,'closing one watcher leaves the other listening');
     micClose(b);
     eq(micSubs.size,0,'the last one out turns it off');
+  })();
+  (function(){                                  // triads on string sets
+    const set=STRSETS['1–2–3 (top)'],sh=triadShapes('C','major',set,15);
+    eq(sh.length>0,true,'C major is findable on the top three strings');
+    eq(sh.every(x=>x.frets.every(f=>f>=0&&f<=15)),true,'every fret is on the board');
+    eq(sh.every(x=>Math.max.apply(null,x.frets)-Math.min.apply(null,x.frets)<=4),true,
+       'nothing wider than a hand');
+    eq(sh.every(x=>{const m=x.frets.map((f,i)=>semiAt(set[i],f));return m[0]<m[1]&&m[1]<m[2];}),true,
+       'one note a string, rising');
+    eq(sh.every(x=>x.frets.map((f,i)=>noteAt(set[i],f)).slice().sort().join()==='C,E,G'),true,
+       'and the notes really are C, E and G');
+    eq(sh[0].frets.map((f,i)=>noteAt(set[i],f))[sh[0].deg.indexOf('R')],'C','R marks the root');
+    eq([0,1,2].every(i=>sh.some(x=>x.inv===i)),true,'all three inversions turn up');
+    eq(sh.every(x=>x.deg.filter(d=>d==='R').length===1),true,'exactly one root in each');
+    eq(sh[0].at<=sh[sh.length-1].at,true,'they come back in neck order');
+    eq(triadShapes('C','diminished',set,15).every(x=>
+       x.frets.map((f,i)=>noteAt(set[i],f)).slice().sort().join()==='C,D#,F#'),
+       true,'a diminished triad is a diminished triad');
+    eq(pcOf(0),9,'semitone zero is an A');
+    eq(pcOf(3),0,'three above it is a C');
+  })();
+  (function(){                                  // the speed ramp
+    eq(rampBpm(0,60,120,4,2),60,'a ramp starts where you told it to');
+    eq(rampBpm(1,60,120,4,2),60,'and holds for the whole window');
+    eq(rampBpm(2,60,120,4,2),64,'then steps up');
+    eq(rampBpm(9,60,120,4,2),76,'pass nine is four steps in');
+    eq(rampBpm(99,60,120,4,2),120,'it stops at the ceiling');
+    eq(rampBpm(99,120,60,4,2),60,'a downward ramp stops at the floor');
+    eq(rampBpm(5,60,120,0,2),60,'a zero step never moves');
+    eq(rampBpm(5,60,120,4,0),80,'every-zero passes is treated as every pass');
+  })();
+  (function(){                                  // fingerings, derived not tabulated
+    const f=(sh,n)=>fingersFor(sh,n).map(x=>x===null?'.':x).join('');
+    eq(f('022100'),'.231..','open E takes three fingers');
+    eq(f('x32010'),'.32.1.','and C takes three in the other direction');
+    eq(f('xx0232'),'...132','D puts the ring finger on the B string');
+    eq(f('x02210'),'..231.','A minor');
+    eq(f('x32310'),'.3241.','C7 keeps the index on the B string');
+    eq(f('x21202'),'.213.4','B7 ends on the pinky');
+    eq(f('133211'),'134211','six strings means the index barres');
+    eq(f('x24432'),'.13421','and so does B minor');
+    eq(f('133111'),'134111','a minor barre is index, ring, pinky — never middle');
+    eq(f('355333'),'134111','wherever on the neck it sits');
+    eq(f('022000'),'.12...','the plain rule would put E minor on the index');
+    eq(f('022000','Em'),'.23...','but the taught fingering keeps it free for E');
+    eq(f('020000','Em7'),'.2....','same for Em7');
+    eq(f('xxxxxx'),'......','nothing fretted, nothing to finger');
+    eq(Object.keys(FINGERS).every(k=>SHAPES[k]&&FINGERS[k].length===6),true,
+       'every override names a shape we actually have');
+  })();
+  (function(){                                  // movable shapes
+    eq(movableShape('F','major (E shape)').frets.join(),'1,3,3,2,1,1','F is the open E moved up one');
+    eq(movableShape('F','major (E shape)').frets.join(),
+       parseShape(SHAPES['F']).join(),'which is the F the app already stored');
+    eq(movableShape('B','power 5 (5th string)').frets.join(),'-1,2,4,4,-1,-1','B5 on the A string');
+    eq(movableShape('A','major (A shape)').at,12,'an open-string root goes up the octave, not to fret 0');
+    eq(movableName('F','major (E shape)'),'F (E shape)','a major is named by its root alone');
+    eq(movableName('C#','minor (A shape)'),'C#m (A shape)','a minor keeps the m');
+    eq(movableName('G','power 5 (6th string)'),'G5 (6th string)','and a power chord the 5');
+    const name=movableName('F','major (E shape)');
+    (S.custom||(S.custom={}))[name]=movableShape('F','major (E shape)').frets;
+    eq(diagram(name).indexOf('<svg')>=0,true,'a movable shape draws like any other');
+  })();
+  (function(){                                  // which key am I in
+    eq(parseChord('Em').q,'m','Em is minor');
+    eq(parseChord('Cmaj7').q,'','a major 7th is not a minor chord');
+    eq(parseChord('G7').pc,7,'a dominant 7th keeps its root');
+    eq(parseChord('Bb').pc,10,'flats are read too');
+    eq(parseChord('H'),null,'and nonsense is refused');
+    const g=guessKey(['G','D','Em','C']);
+    eq(g[0].hits,4,'all four of a I-V-vi-IV fit');
+    eq(g.filter(x=>x.hits===4).map(x=>x.name).sort().join(),'E minor,G major',
+       'and they fit G — or its relative minor, which is the same seven notes');
+    const m=guessKey(['Am','F','C','G']);
+    eq(m[0].hits,4,'Am F C G all fit too');
+    eq(m.filter(x=>x.hits===4).map(x=>x.name).sort().join(),'A minor,C major',
+       'in both relatives, which is the honest answer');
+    eq(guessKey(['C','C#','D','D#']).every(x=>x.hits<4),true,'a chromatic run fits no key');
+  })();
+  (function(){                                  // practice streak
+    const days={'2026-12-07':1,'2026-12-06':1,'2026-12-05':1,'2026-12-02':1};
+    const has=d=>!!days[d];
+    eq(streakDays(has,'2026-12-07'),3,'three days running');
+    eq(streakDays(has,'2026-12-08'),3,'a day not practised yet does not break it');
+    eq(streakDays(has,'2026-12-09'),0,'two days off does');
+    eq(streakDays(d=>false,'2026-12-07'),0,'and an empty history is zero');
+  })();
+  (function(){                                  // timing check
+    eq(Math.round(mean([1,2,3,4])),3,'mean rounds as you would expect');
+    eq(Math.round(spread([5,5,5,5])),0,'no spread when every hit is the same');
+    eq(Math.round(spread([-10,10])),10,'and ten either side is a spread of ten');
+    eq(Math.round(nearestGrid(1.02,[0.5,1,1.5])*1000),20,'late by twenty milliseconds');
+    eq(Math.round(nearestGrid(.97,[0.5,1,1.5])*1000),-30,'early reads negative');
+    eq(nearestGrid(1,[]),null,'nothing to compare against');
+  })();
+  (function(){                                  // editable strum grid
+    const keep=PATTERNS[MYPAT],sel=$('rpat').value;
+    PATTERNS[MYPAT]='D-DU-UDU';$('rpat').value=MYPAT;
+    rEdit(1);eq(PATTERNS[MYPAT][1],'D','a miss becomes a downstroke');
+    rEdit(1);eq(PATTERNS[MYPAT][1],'U','then an upstroke');
+    rEdit(1);eq(PATTERNS[MYPAT][1],'-','then a miss again');
+    eq(PATTERNS[MYPAT].length,8,'the bar stays eight cells long');
+    eq(S.strum,PATTERNS[MYPAT],'and it is remembered');
+    PATTERNS[MYPAT]=keep;$('rpat').value=sel;drawRhythm(-1);
+  })();
+  (function(){                                  // intervals on the neck
+    const m=$('fbmode').value;$('fbmode').value='interval';
+    eq(fbIvMode(),true,'interval mode knows what it is');
+    eq(fbDrill(),'intervals on the neck','and logs itself apart from note naming');
+    const t=fbTargets({st:0,f:5},12);           // A on the low E, an octave up
+    eq(t.length>0,true,'an octave above fret 5 is on the board');
+    eq(t.every(c=>semiAt(c.st,c.f)===semiAt(0,5)+12),true,'every target is that exact pitch');
+    eq(fbTargets({st:0,f:0},-12).length,0,'nothing below the lowest string');
+    $('fbmode').value=m;
   })();
   document.title='GuitarHub — tests pass';
   $('now').textContent='✓ tests pass';
